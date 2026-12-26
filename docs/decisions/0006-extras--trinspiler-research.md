@@ -660,7 +660,7 @@ it for the largest and most irreversible part of the diff.
 ## What Parts 1-3 got wrong, corrected
 
 - **Part 1: "Sucrase's `.loc` is empty."** Wrong, as Part 3 said. `err.loc =
-{line, column}` is populated. `formatCodeframe.ts` renders a codeframe from
+  {line, column}` is populated. `formatCodeframe.ts` renders a codeframe from
   it, shaped to match oxc's build-side output so both paths through
   `PARSE_FAILED` look identical. No new error code was needed — `PARSE_FAILED`
   already had a `codeframe` token, used by `readAndParseFile.ts`.

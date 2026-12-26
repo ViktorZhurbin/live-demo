@@ -40,7 +40,7 @@ Replace Rollup with a per-module require loop over the same `files` record.
   calling the identical `pathHelpers` functions. A relocation, not a rewrite.
 - `pluginBabelTransform` became a direct `babelTransformCode` call.
 - Babel's own `transform-modules-commonjs` turns `import { useState } from
-"react"` into `require("react")`. The require decides: in `files` means
+  "react"` into `require("react")`. The require decides: in `files` means
   evaluate that module, otherwise hand off to `getImport`.
 - `babelPluginTraverse`'s AST rewriting is gone. It only ever existed to undo
   what Rollup left behind.

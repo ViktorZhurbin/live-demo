@@ -96,7 +96,7 @@ what unblocked everything else:
 ### Other requirements, resolved without forking
 
 - **Codeframes (requirement 5)** needed no fork. Sucrase's `err.loc =
-{line, column}` is already populated — an earlier reading of the source that
+  {line, column}` is already populated — an earlier reading of the source that
   called it empty was wrong. `formatCodeframe.ts` builds a codeframe from
   `err.loc` and the source string in live-demo's own error path, shaped to
   match oxc's build-side output so both paths through `PARSE_FAILED` look
@@ -104,7 +104,7 @@ what unblocked everything else:
   characters (tabs included) rather than built from spaces, so it doesn't
   drift on tab-indented source.
 - **JSX runtime (requirement 2)** needed no fork either: `jsxRuntime:
-"automatic"` plus `production: true` are two option flags, not a hardcoded
+  "automatic"` plus `production: true` are two option flags, not a hardcoded
   patch.
 
 ## What actually changed on disk

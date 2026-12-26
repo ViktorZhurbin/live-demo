@@ -499,7 +499,7 @@ and the table looks more trustworthy than it is.
   - Define terms once, near the top: which release is being compared
     (`v3`, `v2`, ...) and what the third-party alternative is called — name
     the package (`plugin-playground`), not a role (`upstream`, `the
-official plugin`). Use those names consistently after that.
+    official plugin`). Use those names consistently after that.
   - **Report the plugin's payload, not the page total.** A page total folds
     in Rspress's own chrome, which isn't any plugin's doing — quoting it
     makes a plugin that ships zero bytes look like it ships ~196 kB, and
