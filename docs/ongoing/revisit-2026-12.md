@@ -166,7 +166,7 @@ One session per theme. Phase 5 replaces this line with the list of themes.
 - Baseline on pnpm 11.16.0 and the result on pnpm 12.31.0 are the same: 278 unit
   tests and 25 e2e tests pass, and build, typecheck and knip pass.
 - Local runs used Node 24.12.0, because fnm has no 22.23.1 on this machine. CI uses
-  `.node-version`. The CI workflow change is not tested until the next push.
+  `.node-version`, and passed on pnpm 12 at `35c6964`.
 - `esbuild` and `@parcel/watcher` are gone from `allowBuilds`, and the `webpack`
   peer rule is gone: none of the three is in the lockfile. If an update in phase 2
   adds one of them again, `pnpm ignored-builds` or `pnpm peers check` shows it.
