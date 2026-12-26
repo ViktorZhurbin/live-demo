@@ -105,9 +105,6 @@ in `docs/explorations/.open-questions.md`, or drop it.
       `LiveDemoProvider.tsx` reads `pluginProps.files` only as initial state.
       Upstream added an effect for the same pattern after 2.0.18.
 - [ ] Re-check each `.open-questions.md` entry against Rspress 2.2.
-- [ ] `sitemap.xml` is new in the website build. Its `<loc>` values are relative
-      (`/guide/usage`) because `siteOrigin` is not set, and the sitemap protocol
-      requires absolute URLs. Set `siteOrigin`, or set `sitemap: false`.
 - [ ] Decide whether `EditorOptions` becomes a public type export, as
       `FileTabsOptions` and `ResizablePanelsOptions` are.
 
