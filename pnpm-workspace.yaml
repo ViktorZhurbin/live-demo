@@ -1,5 +1,3 @@
 packages:
   - "packages/rspress"
   - "website"
-allowBuilds:
-  core-js: false

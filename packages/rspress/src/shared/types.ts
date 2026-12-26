@@ -53,7 +53,7 @@ export type FileTabsOptions = {
 	hideSingleTab?: boolean;
 };
 
-export type EditorOptions = {
+type EditorOptions = {
 	/** @defaultValue `2` */
 	tabSize?: number;
 };
