@@ -23,7 +23,7 @@ The machine has 4 GB of RAM: run install, build, unit tests and e2e one at a tim
 | Package manager         | Stay on pnpm, upgrade 11.16 → 12                               | done    |
 | `pre-push` hook         | Library build, typecheck, unit tests, knip. CI runs e2e        | decided |
 | `.codegraph/.gitignore` | Keep it tracked                                                | decided |
-| Node version            | 22 → 24, closer than 26 to the versions plugin users run       | decided |
+| Node version            | 22 → 24, closer than 26 to the versions plugin users run       | done    |
 | Old-version docs        | Remove v1/v2 install help and the v2.0.6 payload columns       | decided |
 | Historical records      | Keep `CHANGELOG.md`, ADRs and `docs/explorations/` as they are | decided |
 | Rspress peer range      | Decide in phase 4                                              | open    |
@@ -51,26 +51,26 @@ procedure all use it. A switch edits all of these and fixes no known problem.
 **Done when:** `pnpm verify` passes on pnpm 12 with no dependency version changes
 other than pnpm.
 
-### [ ] 2. Dependencies
+### [x] 2. Dependencies
 
 Run `pnpm verify` after each group, so that a failure points to one group.
 
-- [ ] Node 22.23.1 → 24.24.0 in `.node-version`, and `@types/node` `^22` → `^24`.
+- [x] Node 22.23.1 → 24.24.0 in `.node-version`, and `@types/node` `^22` → `^24`.
       Install 24.24.0 in fnm first. Support for Node 22 ends on 2027-04-30.
-- [ ] Minor and patch updates, React included.
-- [ ] `@rspress/core` 2.0.18 → 2.2.x in both packages. Then remove `llms: true` and
+- [x] Minor and patch updates, React included.
+- [x] `@rspress/core` 2.0.18 → 2.2.x in both packages. Then remove `llms: true` and
       `route.cleanUrls: true` from `website/rspress.config.ts` if they equal the
       new defaults. Compare the built `guide/getStarted.md` with the deployed one:
       it must still contain the demo source.
-- [ ] `oxc-parser` and `@oxc-project/types` together, 0.140 → 0.164. Read "The
+- [x] `oxc-parser` and `@oxc-project/types` together, 0.140 → 0.164. Read "The
       second contract" in `packages/rspress/CLAUDE.md` first.
-- [ ] `tsdown` and `@tsdown/css` together, 0.22 → 0.23. Compare the `dist/` file
+- [x] `tsdown` and `@tsdown/css` together, 0.22 → 0.23. Compare the `dist/` file
       list and the `exports` map before and after.
-- [ ] `vitest` and `@vitest/coverage-v8` 4 → 5.
-- [ ] `knip` 5 → 6. Update the `$schema` URL in `knip.jsonc`.
-- [ ] `typescript` 6 → 7.
-- [ ] `oxlint`, `oxfmt`. Keep formatting-only changes in their own commit.
-- [ ] `three` and the `@react-three/*` packages (website only).
+- [x] `vitest` and `@vitest/coverage-v8` 4 → 5.
+- [x] `knip` 5 → 6. Update the `$schema` URL in `knip.jsonc`.
+- [x] `typescript` 6 → 7.
+- [x] `oxlint`, `oxfmt`. Keep formatting-only changes in their own commit.
+- [x] `three` and the `@react-three/*` packages (website only).
 
 **Done when:** `pnpm check:all` passes, and `pnpm outdated -r` lists only
 packages with a reason recorded in Handoff.
@@ -105,6 +105,11 @@ in `docs/explorations/.open-questions.md`, or drop it.
       `LiveDemoProvider.tsx` reads `pluginProps.files` only as initial state.
       Upstream added an effect for the same pattern after 2.0.18.
 - [ ] Re-check each `.open-questions.md` entry against Rspress 2.2.
+- [ ] `sitemap.xml` is new in the website build. Its `<loc>` values are relative
+      (`/guide/usage`) because `siteOrigin` is not set, and the sitemap protocol
+      requires absolute URLs. Set `siteOrigin`, or set `sitemap: false`.
+- [ ] Decide whether `EditorOptions` becomes a public type export, as
+      `FileTabsOptions` and `ResizablePanelsOptions` are.
 
 **Done when:** every item has a recorded decision.
 
@@ -150,7 +155,7 @@ One session per theme. Phase 5 replaces this line with the list of themes.
 ## Upstream state (2026-12-26)
 
 - `@rspress/core`, `plugin-playground` and `plugin-preview` are at 2.2.1. This repo
-  is at 2.0.18.
+  uses `@rspress/core` 2.2.1 since phase 2.
 - 2.1.0: SSG-MD, sitemap, clean URLs and anchor checks are on by default.
   Navigation uses React Router data mode.
 - 2.2.0: `filename` fence meta with file icons, refactored SSG-MD output.
@@ -165,16 +170,18 @@ One session per theme. Phase 5 replaces this line with the list of themes.
 ## Handoff
 
 - Version numbers in this file are from npm on 2026-12-26.
-- Baseline on pnpm 11.16.0 and the result on pnpm 12.31.0 are the same: 278 unit
-  tests and 25 e2e tests pass, and build, typecheck and knip pass.
-- Local runs used Node 24.12.0, because fnm has no 22.23.1 on this machine. CI uses
-  `.node-version`, and passed on pnpm 12 at `35c6964`.
-- `esbuild` and `@parcel/watcher` are gone from `allowBuilds`, and the `webpack`
-  peer rule is gone: none of the three is in the lockfile. If an update in phase 2
-  adds one of them again, `pnpm ignored-builds` or `pnpm peers check` shows it.
-- pnpm 12 has not re-resolved the dependency graph yet. The first install that does
-  can rewrite peer suffixes of packages in dependency cycles. This is not a
-  version change.
+- After phase 2, `pnpm check:all` passes on Node 24.24.0: 278 unit tests and 25
+  e2e tests. CI has not run on these changes yet.
+- `pnpm outdated -r` lists two packages, both on purpose:
+  - `three` 0.187.0 (latest 0.188.0): `postprocessing` 6.39.6 has the peer range
+    `three <0.188.0`.
+  - `@types/node` 24 (latest 26): it follows the Node major in `.node-version`.
+- `@react-three/fiber` limits the React minor version. 9.8.2 allows `<19.4`, so
+  update it together with React.
+- `pnpm install` prints "Packages awaiting approval" for the agent skills in
+  `@rspress/core` and `tsdown`. The exit code is 0. The user decides with
+  `pnpm approve`.
+- knip 6 prints a configuration hint about `.mdx` files. The exit code is 0.
 - After a `@playwright/test` update, install its browser with
   `PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm --filter website exec playwright install --only-shell chromium`.
   The variable keeps the browser revisions of other projects.
