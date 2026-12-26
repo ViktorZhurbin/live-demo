@@ -1,0 +1,164 @@
+# Repo revisit
+
+Written 2026-12-26 at `33aa013`. Delete this file when every phase is checked off.
+
+## How to run a session
+
+Prompt: `Read docs/ongoing/revisit-2026-12.md and do the next unchecked phase.`
+
+1. Do one phase per session. Each phase ends at its **Done when** line.
+2. Before you stop, check off the finished items. Write what the next session
+   needs under **Handoff**, and delete handoff lines that are no longer needed.
+3. Move durable facts to their permanent home (ADR, `CLAUDE.md`, docblock,
+   `CHANGELOG.md`).
+4. Leave the changes uncommitted for review, unless the user says otherwise.
+5. If `git status` is not clean at the start, ask the user before you edit.
+
+The machine has 4 GB of RAM: run install, build, unit tests and e2e one at a time.
+
+## Decisions
+
+| Question           | Decision                                                       | Status  |
+| ------------------ | -------------------------------------------------------------- | ------- |
+| Package manager    | Stay on pnpm, upgrade 11.16 → 12                               | decided |
+| Old-version docs   | Remove v1/v2 install help and the v2.0.6 payload columns       | decided |
+| Historical records | Keep `CHANGELOG.md`, ADRs and `docs/explorations/` as they are | decided |
+| Rspress peer range | Decide in phase 4                                              | open    |
+
+Reason for pnpm: scripts, CI, the lockfile, `workspace:*` and the release
+procedure all use it. A switch edits all of these and fixes no known problem.
+
+## Phases
+
+### [ ] 1. Baseline and pnpm
+
+- [ ] Run `pnpm install --frozen-lockfile`, then `pnpm verify` on the untouched
+      tree. Record the result in Handoff. The last CI run on `main` passed on
+      2026-08-09.
+- [ ] Upgrade `packageManager` to the latest pnpm 12. It rejects unknown keys in
+      `pnpm-workspace.yaml`.
+- [ ] Remove the `@rspress/*@2.0.18` entries from `minimumReleaseAgeExclude`.
+      Check that each `allowBuilds` and `peerDependencyRules` entry is still needed.
+- [ ] Use one Node version source: CI hardcodes `22`, `.node-version` has `22.23.1`.
+- [ ] Remove leftovers: empty `TODO.md`, `publishConfig` in the private root
+      `package.json`. Ask about the tracked `.codegraph/.gitignore`.
+- [ ] Decide whether `pre-push` must run the full `verify`, e2e included. CI runs
+      the same checks.
+
+**Done when:** `pnpm verify` passes on pnpm 12 with no dependency version changes
+other than pnpm.
+
+### [ ] 2. Dependencies
+
+Run `pnpm verify` after each group, so that a failure points to one group.
+
+- [ ] Minor and patch updates, React included.
+- [ ] `@rspress/core` 2.0.18 → 2.2.x in both packages. Then remove `llms: true` and
+      `route.cleanUrls: true` from `website/rspress.config.ts` if they equal the
+      new defaults. Compare the built `guide/getStarted.md` with the deployed one:
+      it must still contain the demo source.
+- [ ] `oxc-parser` and `@oxc-project/types` together, 0.140 → 0.164. Read "The
+      second contract" in `packages/rspress/CLAUDE.md` first.
+- [ ] `tsdown` and `@tsdown/css` together, 0.22 → 0.23. Compare the `dist/` file
+      list and the `exports` map before and after.
+- [ ] `vitest` and `@vitest/coverage-v8` 4 → 5.
+- [ ] `knip` 5 → 6. Update the `$schema` URL in `knip.jsonc`.
+- [ ] `typescript` 6 → 7.
+- [ ] `oxlint`, `oxfmt`. Keep formatting-only changes in their own commit.
+- [ ] `three` and the `@react-three/*` packages (website only).
+- [ ] Keep `@types/node` on the major version of the Node version in use.
+
+**Done when:** `pnpm check:all` passes, and `pnpm outdated -r` lists only
+packages with a reason recorded in Handoff.
+
+### [ ] 3. Docs
+
+- [ ] `packages/rspress/README.md`: one install command, one `defineConfig`
+      import, no v2.0.6 columns, no "a fifth of v2.0.6's". Call the plugin by its
+      name in place of "v3".
+- [ ] `website/docs/guide/getStarted.mdx`: remove the "Still on Rspress v1?" tip.
+- [ ] `packages/rspress/RELEASING.md`: remove "Legacy major-version installs".
+- [ ] Root `CLAUDE.md`: update the download count (61 in the week 2026-12-19 to
+      2026-12-25).
+- [ ] Move `docs/decisions/0006-extras--trinspiler-research.md` to
+      `docs/explorations/`: it is research, not a decision. ADR 0002 has three
+      references to it.
+
+**Done when:** `rg -i 'rspress v1|rspress@[12]\b|v2\.0\.6' README.md website/docs packages/rspress/README.md packages/rspress/RELEASING.md`
+returns nothing, and `pnpm build:web` passes.
+
+### [ ] 4. Upstream decisions
+
+Start from "Upstream state" below. Each item ends as a decision: do it, park it
+in `docs/explorations/.open-questions.md`, or drop it.
+
+- [ ] Read the release notes for 2.0.19–2.0.23 and 2.1.1–2.1.6. Only 2.1.0, 2.2.0
+      and 2.2.1 have been read.
+- [ ] Peer range `@rspress/core >=2.0.0`: keep it, or raise it to a tested minimum.
+- [ ] Rspress 2.2 `filename="..."` fence meta: check what a `live` fence does with
+      it, and whether it should name the file tab of an inline demo.
+- [ ] Confirm that dev-mode edits to an inline demo reach a mounted widget.
+      `LiveDemoProvider.tsx` reads `pluginProps.files` only as initial state.
+      Upstream added an effect for the same pattern after 2.0.18.
+- [ ] Re-check each `.open-questions.md` entry against Rspress 2.2.
+
+**Done when:** every item has a recorded decision.
+
+### [ ] 5. Audit (findings only)
+
+- [ ] Run `/audit packages/rspress`. Write findings to `packages/rspress/AUDIT.md`.
+      Make no source changes in this session.
+- [ ] Give a verdict (keep, inline, replace) for each runtime dependency below.
+- [ ] Review the architecture against ADR 0003 and ADR 0004. Name the concrete cost
+      of each structure you propose to change.
+
+| Dependency                      | Use in `src/`    | Question                                                                                   |
+| ------------------------------- | ---------------- | ------------------------------------------------------------------------------------------ |
+| `@mantine/hooks`                | 5 hooks, 5 files | Is a local version of each hook small and correct?                                         |
+| `@tabler/icons-react`           | 7 icons, 3 files | Inline the SVGs?                                                                           |
+| `clsx`                          | 2 files          | Replace with string joins?                                                                 |
+| `react-error-boundary`          | 2 files          | Is one local class component enough?                                                       |
+| `rsbuild-plugin-virtual-module` | 1 call           | Does Rspack's `experiments.VirtualModulesPlugin` cover it? Upstream uses the same package. |
+| `@uiw/codemirror-theme-vscode`  | 1 file           | Can Rspress CSS variables supply the theme (ADR 0005)?                                     |
+| `react-resizable-panels`        | 1 file           | Keep, unless the audit finds a problem.                                                    |
+| `@uiw/react-codemirror`         | 1 file           | Closed: `.shelved-questions.md`, "Own the editor".                                         |
+| `sucrase`                       | 1 dynamic import | Closed: ADR 0002. Last release is 2025-11, so check for unsupported syntax.                |
+
+Install size and maintenance are valid reasons to drop a dependency. A payload
+reason needs a measurement (ADR 0004).
+
+**Done when:** `AUDIT.md` covers every directory in `src/`, and the user has
+marked which findings to fix.
+
+### [ ] 6. Fixes
+
+One session per theme. Phase 5 replaces this line with the list of themes.
+
+**Done when:** `AUDIT.md` is empty and deleted.
+
+### [ ] 7. Release
+
+- [ ] Measure payload again (`docs/measuring-payload.md`) if the README figures
+      changed or a new claim is added. The current figures are for
+      `@rspress/core@2.0.18`.
+- [ ] Follow `packages/rspress/RELEASING.md`. The user runs the publish step.
+
+## Upstream state (2026-12-26)
+
+- `@rspress/core`, `plugin-playground` and `plugin-preview` are at 2.2.1. This repo
+  is at 2.0.18.
+- 2.1.0: SSG-MD, sitemap, clean URLs and anchor checks are on by default.
+  Navigation uses React Router data mode.
+- 2.2.0: `filename` fence meta with file icons, refactored SSG-MD output.
+- `plugin-playground` 2.2.1, compared with 2.0.18 from the npm tarballs:
+  - Same design: single-file demos, Monaco 0.43.0 and Babel 7.22.20 from cdnjs,
+    static imports for all externals. The README's comparison still describes it.
+  - Changed: import parser is `@swc-next/parser`, quotes are stripped from fence
+    meta values, the editor follows changes to its `code` prop, peer range is
+    `@rspress/core ^2.1.0-beta.2`.
+- Weekly npm downloads: 605 for `plugin-playground`.
+
+## Handoff
+
+- Nothing has been installed, built or tested yet. Version numbers in this file
+  are from npm on 2026-12-26.
