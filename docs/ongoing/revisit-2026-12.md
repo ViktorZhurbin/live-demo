@@ -18,31 +18,33 @@ The machine has 4 GB of RAM: run install, build, unit tests and e2e one at a tim
 
 ## Decisions
 
-| Question           | Decision                                                       | Status  |
-| ------------------ | -------------------------------------------------------------- | ------- |
-| Package manager    | Stay on pnpm, upgrade 11.16 → 12                               | decided |
-| Old-version docs   | Remove v1/v2 install help and the v2.0.6 payload columns       | decided |
-| Historical records | Keep `CHANGELOG.md`, ADRs and `docs/explorations/` as they are | decided |
-| Rspress peer range | Decide in phase 4                                              | open    |
+| Question                | Decision                                                       | Status  |
+| ----------------------- | -------------------------------------------------------------- | ------- |
+| Package manager         | Stay on pnpm, upgrade 11.16 → 12                               | done    |
+| `pre-push` hook         | Library build, typecheck, unit tests, knip. CI runs e2e        | decided |
+| `.codegraph/.gitignore` | Keep it tracked                                                | decided |
+| Old-version docs        | Remove v1/v2 install help and the v2.0.6 payload columns       | decided |
+| Historical records      | Keep `CHANGELOG.md`, ADRs and `docs/explorations/` as they are | decided |
+| Rspress peer range      | Decide in phase 4                                              | open    |
 
 Reason for pnpm: scripts, CI, the lockfile, `workspace:*` and the release
 procedure all use it. A switch edits all of these and fixes no known problem.
 
 ## Phases
 
-### [ ] 1. Baseline and pnpm
+### [x] 1. Baseline and pnpm
 
-- [ ] Run `pnpm install --frozen-lockfile`, then `pnpm verify` on the untouched
+- [x] Run `pnpm install --frozen-lockfile`, then `pnpm verify` on the untouched
       tree. Record the result in Handoff. The last CI run on `main` passed on
       2026-08-09.
-- [ ] Upgrade `packageManager` to the latest pnpm 12. It rejects unknown keys in
+- [x] Upgrade `packageManager` to the latest pnpm 12. It rejects unknown keys in
       `pnpm-workspace.yaml`.
-- [ ] Remove the `@rspress/*@2.0.18` entries from `minimumReleaseAgeExclude`.
+- [x] Remove the `@rspress/*@2.0.18` entries from `minimumReleaseAgeExclude`.
       Check that each `allowBuilds` and `peerDependencyRules` entry is still needed.
-- [ ] Use one Node version source: CI hardcodes `22`, `.node-version` has `22.23.1`.
-- [ ] Remove leftovers: empty `TODO.md`, `publishConfig` in the private root
+- [x] Use one Node version source: CI hardcodes `22`, `.node-version` has `22.23.1`.
+- [x] Remove leftovers: empty `TODO.md`, `publishConfig` in the private root
       `package.json`. Ask about the tracked `.codegraph/.gitignore`.
-- [ ] Decide whether `pre-push` must run the full `verify`, e2e included. CI runs
+- [x] Decide whether `pre-push` must run the full `verify`, e2e included. CI runs
       the same checks.
 
 **Done when:** `pnpm verify` passes on pnpm 12 with no dependency version changes
@@ -160,5 +162,17 @@ One session per theme. Phase 5 replaces this line with the list of themes.
 
 ## Handoff
 
-- Nothing has been installed, built or tested yet. Version numbers in this file
-  are from npm on 2026-12-26.
+- Version numbers in this file are from npm on 2026-12-26.
+- Baseline on pnpm 11.16.0 and the result on pnpm 12.31.0 are the same: 278 unit
+  tests and 25 e2e tests pass, and build, typecheck and knip pass.
+- Local runs used Node 24.12.0, because fnm has no 22.23.1 on this machine. CI uses
+  `.node-version`. The CI workflow change is not tested until the next push.
+- `esbuild` and `@parcel/watcher` are gone from `allowBuilds`, and the `webpack`
+  peer rule is gone: none of the three is in the lockfile. If an update in phase 2
+  adds one of them again, `pnpm ignored-builds` or `pnpm peers check` shows it.
+- pnpm 12 has not re-resolved the dependency graph yet. The first install that does
+  can rewrite peer suffixes of packages in dependency cycles. This is not a
+  version change.
+- After a `@playwright/test` update, install its browser with
+  `PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm --filter website exec playwright install --only-shell chromium`.
+  The variable keeps the browser revisions of other projects.

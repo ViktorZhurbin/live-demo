@@ -1,1 +1,2 @@
-pnpm run verify
+# The website build and e2e run only in CI, where they gate the deploy.
+pnpm build:lib && pnpm typecheck && pnpm test && pnpm knip
