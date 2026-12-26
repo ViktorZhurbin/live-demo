@@ -23,6 +23,7 @@ The machine has 4 GB of RAM: run install, build, unit tests and e2e one at a tim
 | Package manager         | Stay on pnpm, upgrade 11.16 → 12                               | done    |
 | `pre-push` hook         | Library build, typecheck, unit tests, knip. CI runs e2e        | decided |
 | `.codegraph/.gitignore` | Keep it tracked                                                | decided |
+| Node version            | 22 → 24, closer than 26 to the versions plugin users run       | decided |
 | Old-version docs        | Remove v1/v2 install help and the v2.0.6 payload columns       | decided |
 | Historical records      | Keep `CHANGELOG.md`, ADRs and `docs/explorations/` as they are | decided |
 | Rspress peer range      | Decide in phase 4                                              | open    |
@@ -54,6 +55,8 @@ other than pnpm.
 
 Run `pnpm verify` after each group, so that a failure points to one group.
 
+- [ ] Node 22.23.1 → 24.24.0 in `.node-version`, and `@types/node` `^22` → `^24`.
+      Install 24.24.0 in fnm first. Support for Node 22 ends on 2027-04-30.
 - [ ] Minor and patch updates, React included.
 - [ ] `@rspress/core` 2.0.18 → 2.2.x in both packages. Then remove `llms: true` and
       `route.cleanUrls: true` from `website/rspress.config.ts` if they equal the
@@ -68,7 +71,6 @@ Run `pnpm verify` after each group, so that a failure points to one group.
 - [ ] `typescript` 6 → 7.
 - [ ] `oxlint`, `oxfmt`. Keep formatting-only changes in their own commit.
 - [ ] `three` and the `@react-three/*` packages (website only).
-- [ ] Keep `@types/node` on the major version of the Node version in use.
 
 **Done when:** `pnpm check:all` passes, and `pnpm outdated -r` lists only
 packages with a reason recorded in Handoff.
