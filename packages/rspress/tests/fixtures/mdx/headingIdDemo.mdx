@@ -1,0 +1,10 @@
+# Custom Anchor {#custom-anchor}
+
+Core escapes the `{#id}` before it parses the page. Raw MDX reads it as a
+JavaScript expression and fails.
+
+```jsx live
+import clsx from "clsx";
+
+export const App = () => <div className={clsx("a")}>Hi</div>;
+```

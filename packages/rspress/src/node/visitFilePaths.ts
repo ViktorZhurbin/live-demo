@@ -48,6 +48,7 @@ import { collectDemoFiles } from "./helpers/collectDemoFiles";
 import { collectInlineImports } from "./helpers/collectInlineImports";
 import { getMdxAst } from "./helpers/getMdxAst";
 import { parseCodeMeta } from "./helpers/parseCodeMeta";
+import type { ReplaceRules } from "./helpers/preprocessMdx";
 import { resolveFileInfo } from "./helpers/resolveFileInfo";
 import { resolveFileMetaEntry } from "./helpers/resolveFileMetaEntry";
 
@@ -56,12 +57,15 @@ export const visitFilePaths = ({
 	uniqueImports,
 	docRoot,
 	moduleCache,
+	replaceRules,
 }: {
 	filePaths: string[];
 	uniqueImports: UniqueImports;
 	/** Resolved doc root (mirrors `config.root`), for the `/`-prefixed `file=` form. */
 	docRoot: string;
 	moduleCache: ModuleCache;
+	/** The site's `replaceRules`, which core applies before it parses a page. */
+	replaceRules?: ReplaceRules;
 }) => {
 	// Grows as `.mdx` imports are discovered; `for...of` picks up entries
 	// appended during iteration, same shape as `collectDemoFiles`'s own walk.
@@ -69,7 +73,7 @@ export const visitFilePaths = ({
 	const visited = new Set(queue);
 
 	for (const mdxRoutePath of queue) {
-		const mdxAst = getMdxAst(mdxRoutePath);
+		const mdxAst = getMdxAst(mdxRoutePath, replaceRules);
 		const docDirname = path.dirname(mdxRoutePath);
 
 		visit(mdxAst, "mdxjsEsm", (node: MdxjsEsm) => {

@@ -54,11 +54,15 @@ Two phases:
   expects. Inline ` ```lang live ` blocks collect no files — the MDX itself
   is the one file — but `collectInlineImports.ts` still parses their source
   for imported packages, so those reach the virtual module too.
+  The scan parses MDX itself, so `preprocessMdx.ts` first repeats what core does
+  to a page's source.
 
 - All demos' external imports feed one generated virtual module
   (`getVirtualModulesCode.ts`) as lazy `() => import(...)` thunks, shared
   sitewide: a static import would make every page pay for every other
-  page's externals. `runCode.ts` awaits only its own demo's.
+  page's externals. `runCode.ts` awaits only its own demo's. `plugin.ts`
+  registers it with rspack's `VirtualModulesPlugin` in the `bundlerChain` hook,
+  which core runs after `routeGenerated`.
 
 - `remarkPlugin.ts` resolves the same `file=`/`<code src>` reference and
   re-walks its graph (`collectDemoFiles.ts` again) on every MDX compile, so
@@ -127,7 +131,8 @@ them external in `dist/` and the real runtime copy must be
 `@rspress/core`'s peer range is `>=2.0.0` because 2.0.0 is tested: on
 2026-12-27 a site on 2.0.0 and one on 2.2.1 both built, mounted a demo, and
 applied an MDX edit in dev. The repo itself only tests the installed version,
-so repeat that check before using a newer core API.
+so repeat that check before using a newer core API. The two cached builds in
+`tests/site/` were also run on 2.0.0.
 
 ### The build→runtime seam
 
@@ -233,6 +238,13 @@ Test build-time logic in a `node` environment.
 Fixtures live in `tests/fixtures/`. **Read its README before adding one.**
 Two bugs have shipped past a fully green suite because a fixture had the
 right extension and the wrong syntax.
+
+### Site build
+
+`pnpm test:site` runs the real `rspress build` on a small generated site, twice,
+with the persistent cache on. Run it after a change to `plugin.ts` or a core
+upgrade. It uses `dist/`, so run `pnpm build:lib` first. `pnpm verify` and CI
+include it, `pre-push` does not.
 
 ### Playwright
 

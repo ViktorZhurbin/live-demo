@@ -6,6 +6,8 @@ export default defineConfig({
 		environment: "node",
 		setupFiles: ["./tests/setup.ts"],
 		include: ["tests/**/*.test.{ts,tsx}"],
+		// Has its own config, `vitest.site.config.ts`.
+		exclude: ["tests/site/**"],
 		coverage: {
 			provider: "v8",
 			reporter: ["text", "json", "html"],

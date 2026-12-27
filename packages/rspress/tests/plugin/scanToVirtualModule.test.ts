@@ -1,42 +1,26 @@
 import path from "node:path";
 
 import type { RouteMeta } from "@rspress/core";
-import type { PluginVirtualModuleOptions } from "rsbuild-plugin-virtual-module";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-vi.mock("rsbuild-plugin-virtual-module", () => ({
-	pluginVirtualModule: vi.fn<(options: PluginVirtualModuleOptions) => unknown>(
-		(options) => ({
-			name: "mock-plugin-virtual-module",
-			__options: options,
-		}),
-	),
-}));
-
-const { liveDemoPluginRspress } = await import("../../src/plugin/plugin");
+import { liveDemoPluginRspress } from "../../src/plugin/plugin";
+import { getVirtualModuleCode } from "./getVirtualModuleCode";
 
 const FIXTURES_DIR = path.join(__dirname, "../fixtures");
 
-const getVirtualModuleHandler = (plugin: any) => {
-	const [virtualModulePlugin] = plugin.builderConfig?.plugins ?? [];
-	return virtualModulePlugin.__options.virtualModules
-		._live_demo_virtual_modules;
-};
-
 /**
- * `routeGenerated` and the virtual-module handler are joined only by the
+ * `routeGenerated` and the `bundlerChain` hook are joined only by the
  * mutable `uniqueImports` set closed over by both, plus an ordering
- * assumption (the handler runs after the scan). `plugin.test.ts` checks the
- * handler's output for defaults, which are populated at plugin creation,
+ * assumption (the hook runs after the scan). `plugin.test.ts` checks the
+ * generated code for defaults, which are populated at plugin creation,
  * before any scan — those assertions would pass even if `routeGenerated`'s
- * mutations never reached the handler. This exercises the actual seam: scan
+ * mutations never reached the hook. This exercises the actual seam: scan
  * a fixture that imports something *not* in defaults, then read it back off
  * the same plugin instance.
  */
-describe("routeGenerated seams into the virtual module handler", () => {
+describe("routeGenerated seams into the virtual module", () => {
 	it("makes a scanned demo's external import resolvable from the live plugin object", async () => {
 		const plugin = liveDemoPluginRspress();
-		const handler = getVirtualModuleHandler(plugin);
 
 		const mdxPath = path.join(FIXTURES_DIR, "mdx/nonDefaultExternalDemo.mdx");
 		await plugin.routeGenerated?.(
@@ -44,7 +28,7 @@ describe("routeGenerated seams into the virtual module handler", () => {
 			false,
 		);
 
-		const virtualModule = await handler();
+		const virtualModule = getVirtualModuleCode(plugin);
 		expect(virtualModule).toContain(
 			"importsMap.set('clsx', () => import('clsx'));",
 		);
@@ -57,7 +41,6 @@ describe("routeGenerated seams into the virtual module handler", () => {
 	 */
 	it("makes an inline demo's external import resolvable from the live plugin object", async () => {
 		const plugin = liveDemoPluginRspress();
-		const handler = getVirtualModuleHandler(plugin);
 
 		const mdxPath = path.join(FIXTURES_DIR, "mdx/inlineDemoWithImports.mdx");
 		await plugin.routeGenerated?.(
@@ -65,7 +48,7 @@ describe("routeGenerated seams into the virtual module handler", () => {
 			false,
 		);
 
-		const virtualModule = await handler();
+		const virtualModule = getVirtualModuleCode(plugin);
 		expect(virtualModule).toContain(
 			"importsMap.set('luxon', () => import('luxon'));",
 		);
@@ -107,5 +90,28 @@ describe("routeGenerated seams into the virtual module handler", () => {
 		await expect(
 			plugin.routeGenerated?.([{ absolutePath: mdxPath } as RouteMeta], false),
 		).rejects.toThrow(/Couldn't resolve/);
+	});
+
+	it("passes the site's `replaceRules` from the config hook to the scan", async () => {
+		const plugin = liveDemoPluginRspress();
+
+		await plugin.config?.(
+			{
+				replaceRules: [
+					{ search: "<<VERSION>>", replace: "1.0.0" },
+					{ search: "%PACKAGE%", replace: "clsx" },
+				],
+			},
+			{} as never,
+			false,
+		);
+
+		const mdxPath = path.join(FIXTURES_DIR, "mdx/replaceRulesDemo.mdx");
+		await plugin.routeGenerated?.(
+			[{ absolutePath: mdxPath } as RouteMeta],
+			false,
+		);
+
+		expect(getVirtualModuleCode(plugin)).toContain("import('clsx')");
 	});
 });

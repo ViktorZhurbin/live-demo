@@ -162,4 +162,37 @@ describe("visitFilePaths", () => {
 			/Couldn't resolve `\.\/DoesNotExist\.tsx` from `.*missingSrc\.mdx`/,
 		);
 	});
+
+	/** Pages that core builds, but that are not valid MDX until it preprocesses them. */
+	describe("pages that rely on core's preprocessing", () => {
+		it.each(["headingIdDemo.mdx", "frontmatterMarkupDemo.mdx"])(
+			"scans %s",
+			(name) => {
+				expect(scan(name).has("clsx")).toBe(true);
+			},
+		);
+
+		it("applies the site's `replaceRules` before parsing", () => {
+			const uniqueImports: UniqueImports = new Set();
+
+			visitFilePaths({
+				filePaths: [mdxPath("replaceRulesDemo.mdx")],
+				uniqueImports,
+				docRoot: DOC_ROOT,
+				moduleCache: new Map(),
+				replaceRules: [
+					{ search: /<<VERSION>>/g, replace: "1.0.0" },
+					{ search: "%PACKAGE%", replace: "clsx" },
+				],
+			});
+
+			expect(uniqueImports.has("clsx")).toBe(true);
+		});
+	});
+
+	it("names the page and the line on disk when the MDX itself is invalid", () => {
+		expect(() => scan("invalidMdx.mdx")).toThrow(
+			/Failed to parse `.*invalidMdx\.mdx`: .*\(7:13/,
+		);
+	});
 });

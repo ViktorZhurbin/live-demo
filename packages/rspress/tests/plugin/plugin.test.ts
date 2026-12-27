@@ -1,19 +1,10 @@
-import type { PluginVirtualModuleOptions } from "rsbuild-plugin-virtual-module";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("rsbuild-plugin-virtual-module", () => ({
-	pluginVirtualModule: vi.fn<(options: PluginVirtualModuleOptions) => unknown>(
-		(options) => ({
-			name: "mock-plugin-virtual-module",
-			__options: options,
-		}),
-	),
-}));
-
-const { liveDemoPluginRspress } = await import("../../src/plugin/plugin");
+import { liveDemoPluginRspress } from "../../src/plugin/plugin";
+import { getVirtualModuleCode } from "./getVirtualModuleCode";
 
 // remarkPlugins is `[[remarkPlugin, { layoutPath, options, getDocRoot, moduleCache }]]`;
-// rspress types the entry loosely, matching getVirtualModuleHandler below.
+// rspress types the entry loosely.
 const getRemarkLayoutPath = (plugin: any): string =>
 	plugin.markdown?.remarkPlugins?.[0]?.[1]?.layoutPath;
 
@@ -37,17 +28,9 @@ describe("liveDemoPluginRspress", () => {
 		expect(getRemarkLayoutPath(plugin)).toMatch(/LiveDemo\.tsx$/);
 	});
 
-	describe("virtual module (registered via rsbuild-plugin-virtual-module)", () => {
-		const getVirtualModuleHandler = (plugin: any) => {
-			const [virtualModulePlugin] = plugin.builderConfig?.plugins ?? [];
-			return virtualModulePlugin.__options.virtualModules
-				._live_demo_virtual_modules;
-		};
-
-		it("always includes the default modules (react + jsx-runtime)", async () => {
-			const plugin = liveDemoPluginRspress();
-			const handler = getVirtualModuleHandler(plugin);
-			const virtualModule = await handler();
+	describe("virtual module", () => {
+		it("always includes the default modules (react + jsx-runtime)", () => {
+			const virtualModule = getVirtualModuleCode(liveDemoPluginRspress());
 
 			expect(virtualModule).toContain(
 				"importsMap.set('react', () => import('react'));",
@@ -61,10 +44,8 @@ describe("liveDemoPluginRspress", () => {
 
 		// Dropped in 3.0: as a barrel it drags Shiki and ~30 grammars onto every
 		// page. See `defaultModules`' docblock in `plugin.ts`.
-		it("does not include the rspress theme barrel by default", async () => {
-			const plugin = liveDemoPluginRspress();
-			const handler = getVirtualModuleHandler(plugin);
-			const virtualModule = await handler();
+		it("does not include the rspress theme barrel by default", () => {
+			const virtualModule = getVirtualModuleCode(liveDemoPluginRspress());
 
 			expect(virtualModule).not.toContain("'@rspress/core/theme'");
 		});
@@ -76,7 +57,15 @@ describe("liveDemoPluginRspress", () => {
 			?.bundlerChain as any;
 
 		try {
-			bundlerChain({ module: { rules: { values: () => [] } } });
+			bundlerChain(
+				{
+					get: () => "/site",
+					resolve: { alias: new Map() },
+					plugin: () => ({ use: () => {} }),
+					module: { rules: { values: () => [] } },
+				},
+				{ rspack: { experiments: {} } },
+			);
 
 			expect(warn).toHaveBeenCalledOnce();
 		} finally {

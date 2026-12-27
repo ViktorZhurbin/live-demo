@@ -31,6 +31,13 @@ Maintaining this file:
 
 ### Fixed
 
+- Pages with a custom heading ID (`# Title {#id}`), with `<` or `{` in the
+  frontmatter, or that need `replaceRules` to be valid MDX no longer fail the build.
+- An MDX syntax error now names the page and the line. It previously gave only the
+  position, so the page was hard to find on a larger site.
+- A demo that starts to import a new package now works after a rebuild. With
+  Rspress's persistent cache on, which is the default, it previously built without
+  errors but showed "Can't resolve" in the preview.
 - In dev mode, editing a demo's source on disk now updates a demo that is
   already on screen. It previously kept the old source until a page reload.
 - In dev mode, editing a file that a demo imports now updates the demo. It

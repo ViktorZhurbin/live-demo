@@ -239,9 +239,6 @@ importers:
       remark-gfm:
         specifier: '>=4.0.1'
         version: 4.0.1
-      rsbuild-plugin-virtual-module:
-        specifier: ^0.4.5
-        version: 0.4.5(@rsbuild/core@2.3.10)
       sucrase:
         specifier: ^3.35.1
         version: 3.35.1
@@ -2875,14 +2872,6 @@ packages:
     resolution: {integrity: sha512-H0C5vEUKNnSf+RE2ZAx4VHMOX8taWVXwTaQTXVvluKxJyew/IBeyK+WzAIobk4CkV7RGkxb43SVnggpsk4O3MQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
-
-  rsbuild-plugin-virtual-module@0.4.5:
-    resolution: {integrity: sha512-ZS7f5y0DgFgS6pAdGVG8KGtThrwkt4NyjuJRs/pKCffhdPmj3RQI9YOUgRWPLP8dw3+KNfxl2+0v8yPHwls1KA==}
-    peerDependencies:
-      '@rsbuild/core': ^1.0.0 || ^2.0.0
-    peerDependenciesMeta:
-      '@rsbuild/core':
-        optional: true
 
   scheduler@0.27.0:
     resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
@@ -5972,10 +5961,6 @@ snapshots:
       '@rolldown/binding-wasm32-wasi': 1.6.0
       '@rolldown/binding-win32-arm64-msvc': 1.6.0
       '@rolldown/binding-win32-x64-msvc': 1.6.0
-
-  rsbuild-plugin-virtual-module@0.4.5(@rsbuild/core@2.3.10):
-    optionalDependencies:
-      '@rsbuild/core': 2.3.10
 
   scheduler@0.27.0: {}
 

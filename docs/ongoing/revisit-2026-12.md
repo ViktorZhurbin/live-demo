@@ -147,13 +147,30 @@ One session per theme. Phase 5 adds its themes to this list.
 
 - [x] Recompile a page when a file its demo imports changes:
       `demoDependencyLoader.ts`.
-- [ ] Theme A, MDX scan and build cache: F10, F11. Replaces
+- [x] Theme A, MDX scan and build cache: F10, F11. Replaced
       `rsbuild-plugin-virtual-module`.
 - [ ] Theme B, editor and preview state: F12, F13, F14, F18, F19, F22, F23.
       Add the DOM test environment (D1).
 - [ ] Theme C, import resolution: F15, F16, F17, F20, F21.
 - [ ] Theme D, docs and consistency: F24, F25. Inline the `@tabler/icons-react` icons
       and `clsx`.
+
+Tests. Write the failing test first, and check that it fails for the reason in the
+finding.
+
+- **Theme B** has no unit coverage today, so add the DOM test environment before
+  any fix. F12, F13, F14, F18, F19 and F23 were reproduced in jsdom, so each needs
+  a test there. F13 needs a package load that the test can delay. F22 is layout,
+  which jsdom does not compute: add an e2e test with a demo taller than the panel.
+  With the DOM environment in place, also cover the four `ui` options that
+  `CLAUDE.md` lists as untested.
+- **Theme C** has good suites. Add the F15 and F16 cases to
+  `buildToRuntime.test.ts`, because the bug is that the two halves disagree and a
+  test of one half cannot show it. F17, F20 and F21 need a case in the unit test of
+  the file they change.
+- **Theme D** needs no new tests, apart from a case in `parseCodeMeta.test.ts` if the
+  parser changes. The icons and `clsx` are visual: run e2e and ask the user to look
+  at the toolbar.
 
 **Done when:** `AUDIT.md` is empty and deleted.
 
@@ -162,6 +179,9 @@ One session per theme. Phase 5 adds its themes to this list.
 - [ ] Measure payload again (`docs/measuring-payload.md`) if the README figures
       changed or a new claim is added. The current figures are for
       `@rspress/core@2.0.18`.
+- [ ] Test the packed tarball on `@rspress/core` 2.0.0, the lowest version in the
+      peer range. CI tests only the installed version. Repeat the two cached builds
+      from `packages/rspress/tests/site/`, then mount a demo and edit its MDX in dev.
 - [ ] Follow `packages/rspress/RELEASING.md`. The user runs the publish step.
 
 ## Upstream state (2026-12-26)
@@ -182,9 +202,10 @@ One session per theme. Phase 5 adds its themes to this list.
 ## Handoff
 
 - Phase 5: findings are in `packages/rspress/AUDIT.md`. Each entry has
-  the agreed fix. F10 and F11 break builds of valid sites, so do theme A first.
-- To test F11, build a site twice with the persistent cache on. `website/` sets
-  `buildCache: false`, so it cannot show the bug.
+  the agreed fix. Theme B is next.
+- Theme A added `pnpm test:site`: two real `rspress build` runs with the persistent
+  cache on, about 6 seconds. `verify` and CI run it. The same two builds passed by
+  hand on `@rspress/core` 2.0.0.
 - Version numbers in this file are from npm on 2026-12-26.
 - After phase 2, `pnpm check:all` passes on Node 24.24.0: 278 unit tests and 25
   e2e tests. CI has not run on these changes yet.

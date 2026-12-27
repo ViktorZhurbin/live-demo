@@ -2,9 +2,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { RspressPlugin } from "@rspress/core";
-import { pluginVirtualModule } from "rsbuild-plugin-virtual-module";
 import type { ModuleCache } from "~node/helpers/analyzeModule";
 import { getVirtualModulesCode } from "~node/helpers/getVirtualModulesCode";
+import type { ReplaceRules } from "~node/helpers/preprocessMdx";
 import { warnOnce } from "~node/helpers/warnOnce";
 import { type DemoDependencies, remarkPlugin } from "~node/remarkPlugin";
 import { visitFilePaths } from "~node/visitFilePaths";
@@ -12,6 +12,8 @@ import type { LiveDemoPluginOptions } from "~shared/types";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const VIRTUAL_MODULE_NAME = "_live_demo_virtual_modules";
 
 /**
  * Included by default for every demo
@@ -50,12 +52,14 @@ export const liveDemoPluginRspress = (
 	// populated by the time it's read below. The default here only matters
 	// for direct callers of `visitFilePaths` (tests).
 	let docRoot = path.resolve("docs");
+	let replaceRules: ReplaceRules | undefined;
 
 	return {
 		name: "@live-demo/rspress",
 
 		config(config) {
 			docRoot = path.resolve(config.root ?? "docs");
+			replaceRules = config.replaceRules;
 			return config;
 		},
 
@@ -67,20 +71,29 @@ export const liveDemoPluginRspress = (
 				uniqueImports,
 				docRoot,
 				moduleCache,
+				replaceRules,
 			});
 		},
 
 		builderConfig: {
-			plugins: [
-				pluginVirtualModule({
-					virtualModules: {
-						_live_demo_virtual_modules: () =>
-							getVirtualModulesCode(uniqueImports),
-					},
-				}),
-			],
 			tools: {
-				bundlerChain(chain) {
+				bundlerChain(chain, { rspack }) {
+					// Core runs `routeGenerated` before it creates the bundler config,
+					// so `uniqueImports` is complete here. The code has to be the
+					// file's content from the start: a transform that fills it in later
+					// is skipped when the file comes from the persistent cache.
+					const virtualModulePath = path.join(
+						chain.get("context") ?? process.cwd(),
+						`${VIRTUAL_MODULE_NAME}.js`,
+					);
+
+					chain.resolve.alias.set(VIRTUAL_MODULE_NAME, virtualModulePath);
+					chain
+						.plugin("live-demo-virtual-module")
+						.use(rspack.experiments.VirtualModulesPlugin, [
+							{ [virtualModulePath]: getVirtualModulesCode(uniqueImports) },
+						]);
+
 					// `mdx-loader` is core's internal name, not public API. It's the
 					// same from 2.0.0 to 2.2.1, while the names of the rules around it
 					// changed, so search by it alone.

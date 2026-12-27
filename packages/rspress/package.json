@@ -50,6 +50,7 @@
 		"dev": "tsdown --watch",
 		"typecheck": "tsc -p tsconfig.typecheck.json",
 		"test": "vitest run",
+		"test:site": "vitest run --config vitest.site.config.ts",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
 		"knip": "knip"
@@ -64,7 +65,6 @@
 		"oxc-parser": "^0.164.0",
 		"react-error-boundary": "^6.1.2",
 		"react-resizable-panels": "^4.12.2",
-		"rsbuild-plugin-virtual-module": "^0.4.5",
 		"sucrase": "^3.35.1"
 	},
 	"devDependencies": {

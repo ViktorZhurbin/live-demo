@@ -50,6 +50,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Site build test
+        run: pnpm test:site
+
       - name: Knip
         run: pnpm knip
 

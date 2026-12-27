@@ -11,7 +11,8 @@
   one-page Rspress 2.2.1 site that uses the built plugin with default settings.
 - **Not covered:** nothing was checked in a real browser. Payload was not measured
   again. Nothing was tested on `@rspress/core` 2.0.0.
-- IDs start at F10. Earlier audits used F1 to F9.
+- IDs start at F10. Earlier audits used F1 to F9. Fixed findings are removed: F10
+  and F11 so far.
 
 ## Decisions
 
@@ -39,58 +40,15 @@ Keep the architecture. The scan, the per-page transform, the lazy boundary and t
 in-memory `require` each have one job, and ADR 0003 and ADR 0004 still hold. No
 restructure is proposed.
 
-The defects sit at the edges, in three places:
+The defects sit at the edges, in two places:
 
-- **Where the plugin repeats or relies on core's work.** The scan parses MDX
-  itself but skips core's preprocessing (F10). The virtual module does not take
-  part in core's persistent cache (F11).
 - **Where build and runtime resolve imports.** The two halves disagree on
   directory imports (F15).
 - **In the `.tsx` files,** which have no unit tests (F12, F13, F14, F18, F19).
 
-The docs site hides F10 and F11: it has no page that triggers F10, and it sets
-`buildCache: false`.
-
 ## Findings
 
 **Marked for fixing (2026-12-27):** all findings, except the docblock item in F25.
-
-### Theme A: MDX scan and build cache
-
-**F10 · high · visible · confirmed.** Valid pages crash the build, demo or not.
-`src/node/helpers/getMdxAst.ts:13`
-
-Core strips frontmatter, applies `replaceRules` and escapes `{#id}` in headings
-before it parses MDX. The scan parses the raw file. Each of these fails
-`rspress build` and `rspress dev`:
-
-- a heading with a custom anchor: `# Hello {#custom-id}`
-- frontmatter that contains `<` or `{`: `description: The <Button> component`
-
-The error does not name the page. On the scratch site both pages build without the
-plugin and fail with it.
-
-_Fix:_ in `getMdxAst`, blank out the frontmatter (keep the line count), apply
-`replaceRules`, and escape heading IDs as core does. Add the file path to parse
-errors. Add a fixture for each case. This copies core's steps, so point to core's
-`mdx/processor.js` in a comment.
-
-**F11 · high · visible · confirmed.** A build with a warm cache ships a broken demo
-and exits 0. `src/plugin/plugin.ts:75`
-
-Rspress turns on rspack's persistent cache by default.
-`rsbuild-plugin-virtual-module` registers an empty file and fills it in a transform,
-so the cached module stays valid when `uniqueImports` changes. Build a site, add a
-demo that imports a package no demo used before, and build again: the package is
-missing from the virtual module and the demo shows "Can't resolve". Reproduced with
-`clsx` and `qrcode.react`. More builds do not fix it.
-`RSPRESS_PERSISTENT_CACHE=false` does. A restarted dev server picked up the package.
-
-_Fix:_ register `rspack.experiments.VirtualModulesPlugin` in the existing
-`bundlerChain` hook, with the generated code as the file's content. In the scratch
-copy this fixed the warm build, and it removes the dependency. It relies on
-`routeGenerated` running before the bundler config is built, which holds in core
-2.2.1. Check it on 2.0.0 too, the lowest version we support.
 
 ### Theme B: editor and preview state
 
@@ -264,16 +222,15 @@ only:
 
 Install sizes are `du` on the installed package, not reader payload.
 
-| Dependency                      | Verdict     | Reason                                                                                                                                                                                                      |
-| ------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rsbuild-plugin-virtual-module` | **replace** | Causes F11. Rspack's own `VirtualModulesPlugin`, which it wraps, does the job in a few lines.                                                                                                               |
-| `@tabler/icons-react`           | **inline**  | 7 static icons, for a 43 MB package plus 34 MB of `@tabler/icons`. A local file of 7 SVGs has no logic to get wrong.                                                                                        |
-| `clsx`                          | **inline**  | 3 calls, each joining at most 2 class names. Low value: do it when those files change anyway.                                                                                                               |
-| `@mantine/hooks`                | **keep**    | `useLocalStorage` syncs all demos on a page and across browser tabs. `useFullscreenElement` handles vendor prefixes. Local copies would be larger than the other three hooks save. No dependencies, active. |
-| `react-error-boundary`          | **keep**    | `Preview` needs `resetKeys` and `onError`, and that reset logic is easy to get wrong. No dependencies, active.                                                                                              |
-| `@uiw/codemirror-theme-vscode`  | **keep**    | Core exposes `--shiki-token-*` variables, so a replacement is possible. It would match the site's code blocks and remove the `isDark` prop chain. It changes every demo's look: see D2.                     |
-| `react-resizable-panels`        | **keep**    | F14 is our configuration, not a library fault. Active.                                                                                                                                                      |
-| `@uiw/react-codemirror`         | **keep**    | Closed. F12 and F23 have small fixes on top of it.                                                                                                                                                          |
-| `@codemirror/lang-javascript`   | **keep**    | The editor's language support. Active.                                                                                                                                                                      |
-| `sucrase`                       | **keep**    | Closed. `using`, `accessor`, `satisfies`, `const` type parameters and the regex `v` flag all pass. `import defer` is rejected with a clear parse error. F17 is our configuration.                           |
-| `oxc-parser`                    | **keep**    | Build-time only. Active.                                                                                                                                                                                    |
+| Dependency                     | Verdict    | Reason                                                                                                                                                                                                      |
+| ------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@tabler/icons-react`          | **inline** | 7 static icons, for a 43 MB package plus 34 MB of `@tabler/icons`. A local file of 7 SVGs has no logic to get wrong.                                                                                        |
+| `clsx`                         | **inline** | 3 calls, each joining at most 2 class names. Low value: do it when those files change anyway.                                                                                                               |
+| `@mantine/hooks`               | **keep**   | `useLocalStorage` syncs all demos on a page and across browser tabs. `useFullscreenElement` handles vendor prefixes. Local copies would be larger than the other three hooks save. No dependencies, active. |
+| `react-error-boundary`         | **keep**   | `Preview` needs `resetKeys` and `onError`, and that reset logic is easy to get wrong. No dependencies, active.                                                                                              |
+| `@uiw/codemirror-theme-vscode` | **keep**   | Core exposes `--shiki-token-*` variables, so a replacement is possible. It would match the site's code blocks and remove the `isDark` prop chain. It changes every demo's look: see D2.                     |
+| `react-resizable-panels`       | **keep**   | F14 is our configuration, not a library fault. Active.                                                                                                                                                      |
+| `@uiw/react-codemirror`        | **keep**   | Closed. F12 and F23 have small fixes on top of it.                                                                                                                                                          |
+| `@codemirror/lang-javascript`  | **keep**   | The editor's language support. Active.                                                                                                                                                                      |
+| `sucrase`                      | **keep**   | Closed. `using`, `accessor`, `satisfies`, `const` type parameters and the regex `v` flag all pass. `import defer` is rejected with a clear parse error. F17 is our configuration.                           |
+| `oxc-parser`                   | **keep**   | Build-time only. Active.                                                                                                                                                                                    |
