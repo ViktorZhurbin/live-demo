@@ -113,12 +113,14 @@ returns nothing, and `pnpm build:web` passes.
 
 **Done when:** every item has a recorded decision.
 
-### [ ] 5. Audit (findings only)
+### [x] 5. Audit (findings only)
 
-- [ ] Run `/audit packages/rspress`. Write findings to `packages/rspress/AUDIT.md`.
+- [x] Run `/audit packages/rspress`. Write findings to `packages/rspress/AUDIT.md`.
       Make no source changes in this session.
-- [ ] Give a verdict (keep, inline, replace) for each runtime dependency below.
-- [ ] Review the architecture against ADR 0003 and ADR 0004. Name the concrete cost
+- [x] The user marks which findings to fix, and answers D1 and D2: fix all but the
+      docblock item in F25, D1 yes, D2 no.
+- [x] Give a verdict (keep, inline, replace) for each runtime dependency below.
+- [x] Review the architecture against ADR 0003 and ADR 0004. Name the concrete cost
       of each structure you propose to change.
 
 | Dependency                      | Use in `src/`    | Question                                                                                   |
@@ -145,6 +147,13 @@ One session per theme. Phase 5 adds its themes to this list.
 
 - [x] Recompile a page when a file its demo imports changes:
       `demoDependencyLoader.ts`.
+- [ ] Theme A, MDX scan and build cache: F10, F11. Replaces
+      `rsbuild-plugin-virtual-module`.
+- [ ] Theme B, editor and preview state: F12, F13, F14, F18, F19, F22, F23.
+      Add the DOM test environment (D1).
+- [ ] Theme C, import resolution: F15, F16, F17, F20, F21.
+- [ ] Theme D, docs and consistency: F24, F25. Inline the `@tabler/icons-react` icons
+      and `clsx`.
 
 **Done when:** `AUDIT.md` is empty and deleted.
 
@@ -172,6 +181,10 @@ One session per theme. Phase 5 adds its themes to this list.
 
 ## Handoff
 
+- Phase 5: findings are in `packages/rspress/AUDIT.md`. Each entry has
+  the agreed fix. F10 and F11 break builds of valid sites, so do theme A first.
+- To test F11, build a site twice with the persistent cache on. `website/` sets
+  `buildCache: false`, so it cannot show the bug.
 - Version numbers in this file are from npm on 2026-12-26.
 - After phase 2, `pnpm check:all` passes on Node 24.24.0: 278 unit tests and 25
   e2e tests. CI has not run on these changes yet.
