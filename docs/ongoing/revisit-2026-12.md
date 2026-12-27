@@ -24,7 +24,7 @@ The machine has 4 GB of RAM: run install, build, unit tests and e2e one at a tim
 | `pre-push` hook         | Library build, typecheck, unit tests, knip. CI runs e2e        | decided |
 | `.codegraph/.gitignore` | Keep it tracked                                                | decided |
 | Node version            | 22 → 24, closer than 26 to the versions plugin users run       | done    |
-| Old-version docs        | Remove v1/v2 install help and the v2.0.6 payload columns       | decided |
+| Old-version docs        | Remove v1/v2 install help and the v2.0.6 payload columns       | done    |
 | Historical records      | Keep `CHANGELOG.md`, ADRs and `docs/explorations/` as they are | decided |
 | Rspress peer range      | Decide in phase 4                                              | open    |
 
@@ -75,17 +75,17 @@ Run `pnpm verify` after each group, so that a failure points to one group.
 **Done when:** `pnpm check:all` passes, and `pnpm outdated -r` lists only
 packages with a reason recorded in Handoff.
 
-### [ ] 3. Docs
+### [x] 3. Docs
 
-- [ ] `packages/rspress/README.md`: one install command, one `defineConfig`
+- [x] `packages/rspress/README.md`: one install command, one `defineConfig`
       import, no v2.0.6 columns, no "a fifth of v2.0.6's". Call the plugin by its
       name in place of "v3".
-- [ ] `website/docs/guide/getStarted.mdx`: remove the "Still on Rspress v1?" tip.
-- [ ] `packages/rspress/RELEASING.md`: remove "Legacy major-version installs".
-- [ ] Root `CLAUDE.md`: update the download count (61 in the week 2026-12-19 to
+- [x] `website/docs/guide/getStarted.mdx`: remove the "Still on Rspress v1?" tip.
+- [x] `packages/rspress/RELEASING.md`: remove "Legacy major-version installs".
+- [x] Root `CLAUDE.md`: update the download count (61 in the week 2026-12-19 to
       2026-12-25).
-- [ ] Move `docs/decisions/0006-extras--trinspiler-research.md` to
-      `docs/explorations/`: it is research, not a decision. ADR 0002 has three
+- [x] Move `docs/decisions/0006-extras--trinspiler-research.md` to
+      `docs/explorations/transpiler-research.md`: it is research, not a decision. ADR 0002 has three
       references to it.
 
 **Done when:** `rg -i 'rspress v1|rspress@[12]\b|v2\.0\.6' README.md website/docs packages/rspress/README.md packages/rspress/RELEASING.md`

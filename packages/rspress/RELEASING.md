@@ -27,13 +27,6 @@ git push --follow-tags
 Then create a GitHub release from the tag, using the matching `CHANGELOG.md`
 section as the notes — don't hand-write separate release prose.
 
-### Legacy major-version installs
-
-No dist-tag needed for old majors: `npm install @live-demo/rspress@2` already
-resolves via semver-range matching to the newest published `2.x`. (`npm
-dist-tag add` also rejects a tag literally named `@2` — `@` isn't a legal
-tag-name character, so this isn't a road worth going down.)
-
 ## Rollback
 
 If a release turns out broken, point `latest` back at the last known good
