@@ -1,117 +1,107 @@
 ---
 name: audit
-description: Run a code-audit pass over a package or directory, producing one findings doc (fixes come later, batched by theme). Use when the user says "/audit", "audit this package", "do an audit of X", or asks for a systematic pass over a codebase area to find inconsistencies, dead abstractions, doc/code drift, or untested seams — as opposed to fixing a specific known bug.
+description: Audit a package or directory and write one ranked findings doc, with no source changes. Use for "/audit", "audit this package", or a systematic pass over an area; a specific known bug is ordinary debugging.
 ---
 
 # Code audit
 
-A repeatable pass over a package or directory. Produces **one findings doc**;
-fixes come after, batched by theme. Do not fix anything while auditing —
-that's step 4, and it should be a decision the user signs off on, not
-something that happens inline.
+The deliverable is **one findings doc**, `<target>/AUDIT.md`. The user picks what
+to fix from it, and the fixes happen in later sessions. Source files end the
+audit exactly as they started.
 
-If the user gave a target (a package, a directory), audit that. If not, ask
-which package/directory before starting — don't guess at scope.
+Take the target from the user's request, and ask if there is none. If the request
+or a plan doc adds questions (dependency verdicts, an architecture review), they
+are part of the audit. If `AUDIT.md` already exists, amend it.
 
-## 0. Size it first
+## 1. Learn what is already decided
 
-```sh
-find <target> -type f \( -name '*.ts' -o -name '*.tsx' \) | xargs wc -l | sort -rn
-```
+Read the target's `CLAUDE.md`, the ADRs, and any parked or rejected questions.
+List the decisions that bear on the target. A finding that contradicts one needs
+new evidence: a changed dependency, a measurement, a case the decision missed.
 
-CSS modules, fixtures, and other non-`.ts(x)` files a flow touches can carry
-real bugs too — an undefined CSS custom property is as dead as an
-unreachable branch. Widen the glob to whatever the flow actually reads.
+**Done when** the decisions list is written into `AUDIT.md`.
 
-File count × average length picks the granularity — decide from the numbers,
-never default to "go file by file":
+## 2. Trace each flow
 
-- **Many small files** (<100 lines avg) → problems live in the **boundaries**:
-  needless indirection, one-caller helpers, concepts with two names. Trace
-  flows. A file-by-file read scores each file "fine" and finds none of it.
-- **Few large files** → problems live inside them. Read them directly.
+List every non-generated file in the target with its line count, styles and
+static assets included. Start at the entry points and follow the data in
+execution order, reading files as the flow reaches them. Look for:
 
-## 1. Trace each flow in execution order
+- **Behavior:** inputs, error paths, and orderings the code gets wrong; state or
+  listeners that outlive their owner.
+- **Boundaries:** a hop that adds nothing, a helper with one caller that hides
+  more than it explains, one concept under two names.
+- **Seams:** a contract that spans two flows (build to runtime, a serialization
+  step). Each side's unit tests can pass while the whole is broken, so check what
+  test crosses it.
 
-Find the entry points, follow the data. Write down only: where data changes
-shape, where a hop adds nothing, where one concept has two names.
+**Done when** every listed file has been read. A file no flow reached is either
+dead code or a missed entry point; find out which.
 
-Note any **contract spanning two flows** (a build→runtime seam, a
-serialization boundary). Those are the highest-consequence and usually the
-least tested — every unit test on either side can pass while the whole thing
-is broken.
+## 3. Compare the docs with the source
 
-## 2. Read the project's own docs against the source
+Cover the README, published docs, `CLAUDE.md`, docblocks, and the changelog's
+unreleased entries. Check that each example runs, that the syntax the docs teach
+appears in a test, and that the documented API matches the exports. Either side
+may be the wrong one; say which.
 
-Highest yield per minute, and the step most often skipped. Published docs,
-README, CHANGELOG, CLAUDE.md. Look for:
+## 4. Sweep for consistency
 
-- syntax the docs teach that no test covers
-- examples that don't actually run
-- behavior documented nowhere near the code that implements it
-- the public API the docs imply vs. what's actually exported
+Inconsistency is a property of the set, so grep across all files at once. Check
+the conventions the project wrote down, then naming, error construction, and
+declaration style. Skip what the linter and formatter enforce. Report the whole
+sweep as one finding.
 
-Divergence is a finding in **either** direction — the doc may be right and
-the code wrong, or the reverse.
+## 5. Weigh the dependencies
 
-## 3. Consistency sweep, mechanically
+Give each runtime dependency a verdict: **keep**, **inline**, or **replace**.
+Base it on the parts actually imported, what a local version would have to
+handle, and maintenance status. Claims about size need a measurement.
 
-Grep across every file at once: comment style, naming, prop handling, error
-construction, `type` vs `interface`. "Inconsistent" is a property of the
-_set_ — invisible when reading one file at a time.
+## 6. Try to refute each finding
 
-## Rules while auditing
+Reproduce it by executing: a throwaway test, a script, a build. To show that a
+test guards nothing, break the source, watch the suite stay green, then restore
+the source. Vitest can hide `console.log`; `expect({ actual }).toBe("SHOW")`
+prints the value in the failure diff.
 
-**Don't fix during the read.** Local decisions made before the global
-picture is in are how fragmented code gets more fragmented. Batch fixes by
-theme afterward.
+Odd code is often load-bearing. Look for the reason in comments, docs, and
+`git log -S` / `git blame` before calling it a defect. If intent is still unclear,
+keep the finding and tag it **decision needed**.
 
-**Assume intent before defect.** Odd code is often load-bearing. Before
-"fixing" anything that implies a design decision: check the docs, then ask
-the user. Two findings that look like clear bugs have turned out to be
-deliberate design before — and the evidence of the intent was sometimes the
-odd code itself (e.g. a suspicious `display: none`).
+Delete findings that fail. Mark each survivor **confirmed** (say how) or
+**reasoned** (say what would confirm it).
 
-**Verify by executing, not reading.** Two tricks that pay off:
+**Done when** every finding is marked and `git status` shows only `AUDIT.md`
+added or changed since you started.
 
-- Test runners often suppress `console.log` (Vitest does) — force a value
-  into an assertion failure (`expect({ actual }).toBe("SHOW")`) and read it
-  off the diff.
-- To prove a test actually guards something, break the source deliberately
-  and confirm it fails. This is how overstated findings get caught.
+## The findings doc
 
-**Record corrections.** When a finding turns out wrong or overstated, remove it from
-the output doc.
+Write it for a reader with no context, in this order:
 
-**Tag breaking vs. internal as you go.** Nearly free during the pass,
-expensive to reconstruct later — and it's what makes the doc usable for
-release planning.
+1. **Scope:** target, commit, date, and anything not covered.
+2. **Decisions:** the list from step 1, each with its source.
+3. **Verdict:** a paragraph on the architecture. A proposed restructure names the
+   concrete cost of the current structure.
+4. **Findings**, most severe first, grouped into themes that each fit one fix
+   session. Every finding has:
+   - a stable ID (`F1`), which is never reused
+   - severity: **high** (wrong result or broken for users), **med** (wrong in a
+     plausible case, or misleads contributors), **low** (cleanup)
+   - **breaking**, **visible** (changes behavior, so it needs a changelog entry),
+     or **internal**
+   - confirmed or reasoned
+   - `file:line`, the failure scenario, and the smallest fix
+5. **Dependencies:** the verdict table.
 
-**CHANGELOG isn't just for "big" fixes.** A new build-time warning on a
-previously-silent path is as consumer-visible as a renamed export — log
-every fix that changes observable behavior, per the package's own
-convention.
+A finding earns its place if you would fix it yourself. A short doc, or a clean
+result, is a valid outcome.
 
-**One rationale, one home.** When a fix needs a comment explaining _why_,
-write it once, at the site a future reader will actually hit first — don't
-restate it elsewhere.
+Finish by giving the user the themes, the decisions you need from them, and your
+recommended fix list.
 
-## The output doc
+## Resolving findings, in later sessions
 
-One file (e.g. `<package>/AUDIT.md`), amended in place as items resolve. It
-must be readable **cold**, by someone with no context:
-
-- findings, each with severity and a breaking/internal tag
-
-## Retiring findings as they resolve
-
-The findings doc is temporary. As each finding resolves:
-
-1. **Give durable content a home before compressing the entry.**
-   Deferred work, a confirmed-intentional oddity goes in the package's `CLAUDE.md`.
-   A behavior change goes in `CHANGELOG.md`. A rationale the code needs goes
-   in a comment at the relevant line. Nothing to home? The finding likely
-   wasn't durable enough to need one.
-2. **Then remove the entry**. Early on, the doc's job is proving findings
-   are real; near the end it's tracking what's still open — don't leave
-   resolved items.
+As each finding is fixed or declined, move anything durable to its permanent home
+(a code comment, `CLAUDE.md`, an ADR, the changelog), then delete the entry.
+Delete `AUDIT.md` when it is empty.
