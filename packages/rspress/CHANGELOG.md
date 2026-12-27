@@ -33,6 +33,8 @@ Maintaining this file:
 
 - In dev mode, editing a demo's source on disk now updates a demo that is
   already on screen. It previously kept the old source until a page reload.
+- In dev mode, editing a file that a demo imports now updates the demo. It
+  previously showed up only after the entry file or the MDX page was edited too.
 
 ## [3.0.2] - 2026-08-09
 

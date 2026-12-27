@@ -45,6 +45,8 @@ type CollectDemoFiles = {
 	mdxPath?: string;
 	/** Per plugin-instance cache threaded down to `analyzeModule` — see its docblock. */
 	moduleCache: ModuleCache;
+	/** Called with each file before it's read, so a file that fails to parse is reported too. */
+	onFile?: (absolutePath: string) => void;
 };
 
 /**
@@ -65,6 +67,7 @@ export const collectDemoFiles = ({
 	absolutePath: entryPath,
 	mdxPath,
 	moduleCache,
+	onFile,
 }: CollectDemoFiles): {
 	files: LiveDemoFiles;
 	externalImports: Set<string>;
@@ -87,6 +90,8 @@ export const collectDemoFiles = ({
 	// The queue grows as new imports are discovered; `for...of` picks up
 	// entries appended during iteration.
 	for (const absolutePath of queue) {
+		onFile?.(absolutePath);
+
 		const filePath = toFilePath(absolutePath) as PathWithAllowedExt;
 		const { content, dependencies } = analyzeModule({
 			absolutePath,

@@ -32,6 +32,9 @@ import { resolveFileInfo } from "./helpers/resolveFileInfo";
 import { resolveFileMetaEntry } from "./helpers/resolveFileMetaEntry";
 import { warnOnce } from "./helpers/warnOnce";
 
+/** MDX file path → the files its demos were built from, as of its latest compile. */
+export type DemoDependencies = Map<string, Set<string>>;
+
 type RemarkPluginProps = {
 	options?: LiveDemoPluginOptions["ui"];
 	/**
@@ -42,6 +45,8 @@ type RemarkPluginProps = {
 	 */
 	getDocRoot: () => string;
 	moduleCache: ModuleCache;
+	/** Written here, read by `demoDependencyLoader`. */
+	demoDependencies: DemoDependencies;
 	layoutPath: string; // Layout component to import into pages that use a demo
 };
 
@@ -54,11 +59,15 @@ export const remarkPlugin: Plugin<[RemarkPluginProps], Root> = ({
 	options,
 	getDocRoot,
 	moduleCache,
+	demoDependencies,
 	layoutPath,
 }) => {
 	return (tree, vfile) => {
 		let transformed = false;
 		const docDirname = path.dirname(vfile.path);
+
+		const pageDependencies = new Set<string>();
+		demoDependencies.set(vfile.path, pageDependencies);
 
 		// Transform: fenced code blocks carrying the bare `live` word in their
 		// meta. `file="..."` alongside it is an external demo; its absence makes
@@ -138,6 +147,7 @@ export const remarkPlugin: Plugin<[RemarkPluginProps], Root> = ({
 				absolutePath: entryFile.absolutePath,
 				mdxPath: vfile.path,
 				moduleCache,
+				onFile: (file) => pageDependencies.add(file),
 			});
 
 			if (entryContent !== undefined) {

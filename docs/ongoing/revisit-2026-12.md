@@ -143,8 +143,8 @@ marked which findings to fix.
 
 One session per theme. Phase 5 adds its themes to this list.
 
-- [ ] Decide on the `addDependency` loader ("Dev mode: nothing triggers a
-      recompile" in `.open-questions.md`), and add it if accepted.
+- [x] Recompile a page when a file its demo imports changes:
+      `demoDependencyLoader.ts`.
 
 **Done when:** `AUDIT.md` is empty and deleted.
 
@@ -175,8 +175,9 @@ One session per theme. Phase 5 adds its themes to this list.
 - Version numbers in this file are from npm on 2026-12-26.
 - After phase 2, `pnpm check:all` passes on Node 24.24.0: 278 unit tests and 25
   e2e tests. CI has not run on these changes yet.
-- The phase 4 fix in `LiveDemoProvider.tsx` has no automated test: unit tests have
-  no DOM, and e2e runs the production build. It was checked with a dev server
+- The dev-mode fixes (`LiveDemoProvider.tsx`, `demoDependencyLoader.ts`) have no
+  end-to-end test: unit tests have no DOM, and e2e runs the production build. They
+  were checked with a dev server
   loaded in jsdom, on core 2.0.0 and 2.2.1.
 - `pnpm outdated -r` lists two packages, both on purpose:
   - `three` 0.187.0 (latest 0.188.0): `postprocessing` 6.39.6 has the peer range

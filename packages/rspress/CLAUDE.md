@@ -65,7 +65,11 @@ Two phases:
   a demo's `files` reflect current disk content rather than the
   once-per-process scan. `analyzeModule.ts`'s per-file cache — keyed by
   `(absolutePath, mtimeMs)` — keeps that re-walk from doubling the scan's
-  disk reads; an edit's new mtime forces the cache miss.
+  disk reads; an edit's new mtime forces the cache miss. It also records the
+  walked files per MDX path in `demoDependencies`, which
+  `demoDependencyLoader.ts` hands to the bundler to watch. `plugin.ts` places
+  that loader by searching core's rules for `mdx-loader`, an internal name: if
+  a core upgrade renames it, the build prints a `[live-demo]` warning.
 
 - It rewrites the MDX AST: a `file="..." live` block, an inline
   ` ```lang live ` block, or `<code src="..."/>` becomes a
@@ -204,7 +208,7 @@ Use arrow functions by default. Leverage named function declaration hoisting to 
 ### Build-time state is per plugin instance
 
 Every piece of state that belongs to a _build_ — `uniqueImports`,
-`moduleCache`, `docRoot` — is a closure variable created inside
+`moduleCache`, `demoDependencies`, `docRoot` — is a closure variable created inside
 `liveDemoPluginRspress()` and threaded to whatever needs it, never a
 module-level binding: two plugin instances in one process (tests do exactly
 this) would share it and leak across each other.
@@ -326,20 +330,14 @@ This section exists to stop defensive-code creep.
   TypeScript's contract only; `plugin.ts` doesn't check any of it at runtime.
 - **`.md` files**: an external demo injects JSX (`<LiveDemo>`), so it only
   works in `.mdx` files.
-- **Dev-mode staleness**: what a recompile picks up is not the same as what
-  triggers one. `remarkPlugin` re-walks a demo's whole file graph fresh on
-  every MDX compile, so once a page recompiles, the entry and everything it
-  imports reflect current disk content. What triggers that recompile is
-  Rspack's own dependency tracking, which watches the MDX file itself and a
-  `file=`'s literal target — not a file reached only through
-  `collectDemoFiles`'s own read (something a demo's entry merely imports).
-  So editing _only_ such a file doesn't itself trigger a recompile (verified
-  against a real dev server); the edit surfaces on whatever recompile
-  happens next for another reason — editing the entry, editing the MDX
-  file, or restarting. Adding a brand-new demo needs no restart: editing the
-  MDX is itself the recompile. The one edit that does need a restart is a
-  demo introducing an _external_ import no demo used before, since
-  `uniqueImports` feeds a virtual module fixed at plugin-config time.
+- **Dev-mode staleness**: an edit to any file a demo is built from recompiles
+  its page, because `demoDependencyLoader.ts` registers those files with the
+  bundler. Two gaps remain. A demo introducing an _external_ import no demo used
+  before needs a restart, since `uniqueImports` feeds a virtual module fixed at
+  plugin-config time. And an imported file that is already broken when it's
+  first added isn't watched until the page compiles once: the compile throws
+  before the loader can register it, so save the entry or the MDX after fixing
+  it.
 
 ## Troubleshooting
 

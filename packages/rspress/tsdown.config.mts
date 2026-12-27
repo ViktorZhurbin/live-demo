@@ -17,7 +17,11 @@ export default defineConfig([
 	},
 	// Rspress plugin
 	{
-		entry: ["./src/plugin/index.ts"],
+		entry: {
+			index: "./src/plugin/index.ts",
+			// Loaded by the bundler from its path in `dist/`, see `plugin.ts`.
+			demoDependencyLoader: "./src/node/demoDependencyLoader.ts",
+		},
 		platform: "node",
 		deps: {
 			neverBundle: ["_live_demo_virtual_modules"],

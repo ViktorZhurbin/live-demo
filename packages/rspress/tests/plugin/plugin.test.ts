@@ -69,4 +69,18 @@ describe("liveDemoPluginRspress", () => {
 			expect(virtualModule).not.toContain("'@rspress/core/theme'");
 		});
 	});
+
+	it("warns instead of throwing when core's `mdx-loader` is missing", () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const bundlerChain = liveDemoPluginRspress().builderConfig?.tools
+			?.bundlerChain as any;
+
+		try {
+			bundlerChain({ module: { rules: { values: () => [] } } });
+
+			expect(warn).toHaveBeenCalledOnce();
+		} finally {
+			warn.mockRestore();
+		}
+	});
 });

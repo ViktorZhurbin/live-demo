@@ -9,9 +9,8 @@
  * the build-time scan (`visitFilePaths`, in `routeGenerated`, for its
  * externals-only pass) and again by `remarkPlugin` on every MDX compile
  * after that (for `files`). Keying by mtime means a stale entry gets
- * re-read the next time *this file* is walked — it doesn't by itself make
- * that walk happen sooner; see `packages/rspress/CLAUDE.md`'s "Deliberately
- * not handled" section for what does and doesn't trigger a recompile.
+ * re-read the next time *this file* is walked — `demoDependencyLoader.ts` is
+ * what makes an edit trigger that walk.
  */
 import fs from "node:fs";
 

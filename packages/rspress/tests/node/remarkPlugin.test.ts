@@ -11,7 +11,7 @@ import { getMdxAst } from "~node/helpers/getMdxAst";
 import { parseCodeMeta } from "~node/helpers/parseCodeMeta";
 import { resolveFileMetaEntry } from "~node/helpers/resolveFileMetaEntry";
 import { resetWarnOnce } from "~node/helpers/warnOnce";
-import { remarkPlugin } from "~node/remarkPlugin";
+import { type DemoDependencies, remarkPlugin } from "~node/remarkPlugin";
 
 const FIXTURES_DIR = path.join(__dirname, "../fixtures");
 const mdxPath = (name: string) => path.join(FIXTURES_DIR, "mdx", name);
@@ -71,6 +71,7 @@ const runPlugin = (
 		layoutPath: LAYOUT_PATH,
 		getDocRoot: () => DOC_ROOT,
 		moduleCache: new Map() as ModuleCache,
+		demoDependencies: new Map(),
 		...props,
 	};
 
@@ -621,6 +622,41 @@ describe("remarkPlugin", () => {
 				} finally {
 					readFileSync.mockRestore();
 				}
+			} finally {
+				fs.rmSync(dir, { recursive: true, force: true });
+			}
+		});
+
+		it("records every file it walked, including one that fails to parse", () => {
+			const dir = fs.mkdtempSync(path.join(os.tmpdir(), "remarkPlugin-"));
+			const vfilePath = path.join(dir, "page.mdx");
+			const entryPath = path.join(dir, "App.tsx");
+			const importedPath = path.join(dir, "Button.tsx");
+			const demoDependencies: DemoDependencies = new Map();
+
+			fs.writeFileSync(entryPath, 'export { Button } from "./Button";\n');
+			fs.writeFileSync(importedPath, "export const Button = (;\n");
+
+			const tree: Root = {
+				type: "root",
+				children: [
+					{
+						type: "code",
+						lang: "tsx",
+						meta: 'file="./App.tsx" live',
+						value: "",
+					} as Code,
+				],
+			};
+
+			try {
+				expect(() => runPlugin(tree, { demoDependencies }, vfilePath)).toThrow(
+					"Button.tsx",
+				);
+				expect([...(demoDependencies.get(vfilePath) ?? [])]).toEqual([
+					entryPath,
+					importedPath,
+				]);
 			} finally {
 				fs.rmSync(dir, { recursive: true, force: true });
 			}

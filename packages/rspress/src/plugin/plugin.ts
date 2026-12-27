@@ -5,7 +5,8 @@ import type { RspressPlugin } from "@rspress/core";
 import { pluginVirtualModule } from "rsbuild-plugin-virtual-module";
 import type { ModuleCache } from "~node/helpers/analyzeModule";
 import { getVirtualModulesCode } from "~node/helpers/getVirtualModulesCode";
-import { remarkPlugin } from "~node/remarkPlugin";
+import { warnOnce } from "~node/helpers/warnOnce";
+import { type DemoDependencies, remarkPlugin } from "~node/remarkPlugin";
 import { visitFilePaths } from "~node/visitFilePaths";
 import type { LiveDemoPluginOptions } from "~shared/types";
 
@@ -31,6 +32,7 @@ export const liveDemoPluginRspress = (
 	// docblock) — populated once by the scan, hit again by every remark
 	// compile after that.
 	const moduleCache: ModuleCache = new Map();
+	const demoDependencies: DemoDependencies = new Map();
 
 	// Injected per-page by remarkPlugin instead of registered as a global
 	// component, so only pages with a demo pull in the demo runtime graph.
@@ -77,6 +79,32 @@ export const liveDemoPluginRspress = (
 					},
 				}),
 			],
+			tools: {
+				bundlerChain(chain) {
+					// `mdx-loader` is core's internal name, not public API. It's the
+					// same from 2.0.0 to 2.2.1, while the names of the rules around it
+					// changed, so search by it alone.
+					const mdxRule = chain.module.rules
+						.values()
+						.flatMap((rule) => rule.oneOfs.values())
+						.find((oneOf) => oneOf.uses.has("mdx-loader"));
+
+					if (!mdxRule) {
+						warnOnce(
+							"mdx-rule-missing",
+							"[live-demo] This @rspress/core version has no `mdx-loader`. " +
+								"Edits to files that a demo imports won't show up until its page recompiles.",
+						);
+						return;
+					}
+
+					mdxRule
+						.use("live-demo-dependencies")
+						.before("mdx-loader")
+						.loader(path.join(__dirname, "demoDependencyLoader.mjs"))
+						.options({ demoDependencies });
+				},
+			},
 		},
 
 		markdown: {
@@ -90,6 +118,7 @@ export const liveDemoPluginRspress = (
 						// `RemarkPluginProps` in `remarkPlugin.ts` for why.
 						getDocRoot: () => docRoot,
 						moduleCache,
+						demoDependencies,
 					},
 				],
 			],
