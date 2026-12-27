@@ -42,6 +42,19 @@ Maintaining this file:
   already on screen. It previously kept the old source until a page reload.
 - In dev mode, editing a file that a demo imports now updates the demo. It
   previously showed up only after the entry file or the MDX page was edited too.
+- Undo right after switching file tabs no longer replaces the file's source with the
+  previous tab's. Each tab switch now resets the undo history and scroll position.
+- The preview no longer goes back to an older version of the code when a package
+  that version imported finishes loading late.
+- With `resizablePanels.autoSaveId` set, choosing Preview or Editor and reloading no
+  longer leaves Split view with one panel almost closed. A layout saved that way
+  earlier stays until the reader drags the panel.
+- With `controlPanel.hide` set, demos always use Split view. A view that the reader
+  chose before the toolbar was hidden previously stayed in effect.
+- A demo that throws something other than an `Error` while loading now shows the
+  thrown value. It previously showed an empty overlay or "Loading demo…" forever.
+- The top and left edges of a demo larger than the preview panel can now be scrolled
+  to.
 
 ## [3.0.2] - 2026-08-09
 

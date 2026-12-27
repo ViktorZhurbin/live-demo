@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { defineConfig } from "vitest/config";
 
 // These files `vi.mock` the same virtual module with different factories. In a
@@ -7,6 +9,9 @@ const isolatedTests = [
 	"tests/integration/**/*.test.{ts,tsx}",
 	"tests/web/compiler/**/*.test.{ts,tsx}",
 ];
+
+// React components, rendered in jsdom. Everything else stays on `node`.
+const domTests = ["tests/web/ui/**/*.test.tsx"];
 
 export default defineConfig({
 	test: {
@@ -22,12 +27,31 @@ export default defineConfig({
 					isolate: false,
 					include: ["tests/**/*.test.{ts,tsx}"],
 					// `tests/site` has its own config, `vitest.site.config.ts`.
-					exclude: ["tests/site/**", ...isolatedTests],
+					exclude: ["tests/site/**", ...isolatedTests, ...domTests],
 				},
 			},
 			{
 				extends: true,
 				test: { name: "isolated", include: isolatedTests },
+			},
+			{
+				extends: true,
+				test: {
+					name: "dom",
+					environment: "jsdom",
+					// One jsdom per worker. `setup.ts` resets it between tests.
+					isolate: false,
+					include: domTests,
+					setupFiles: ["./tests/web/ui/setup.ts"],
+				},
+				resolve: {
+					alias: {
+						_live_demo_virtual_modules: path.resolve(
+							import.meta.dirname,
+							"tests/web/ui/virtualModules.ts",
+						),
+					},
+				},
 			},
 		],
 		coverage: {
@@ -35,8 +59,8 @@ export default defineConfig({
 			reporter: ["text", "json", "html"],
 			// Only .ts: the build pipeline, module graph, and compiler are the
 			// deterministic logic these unit tests target. .tsx files are React
-			// components exercised (if at all) via integration/e2e, so including
-			// them here would just drown the number in untested UI.
+			// components covered by the `dom` project and e2e, where a line
+			// percentage says little about behavior.
 			include: ["src/**/*.ts"],
 			exclude: [
 				"src/**/*.d.ts",

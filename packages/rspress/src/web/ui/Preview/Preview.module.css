@@ -4,8 +4,10 @@
 	padding: 12px;
 
 	display: flex;
-	align-items: center;
-	justify-content: center;
+	/* `safe`: plain `center` pushes the start of an oversized demo past the
+	   panel's scroll origin, where it can't be reached. */
+	align-items: safe center;
+	justify-content: safe center;
 
 	canvas {
 		outline: none;

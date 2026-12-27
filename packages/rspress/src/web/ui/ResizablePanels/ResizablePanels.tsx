@@ -50,7 +50,11 @@ export const ResizablePanels = () => {
 	const { autoSaveId, defaultPanelSizes = { editor: "50%", preview: "50%" } } =
 		options?.resizablePanels ?? {};
 
-	const [panelsView] = useLocalStorageView();
+	const [storedView] = useLocalStorageView();
+	// Without a toolbar the reader can't leave a view stored on an earlier visit.
+	const panelsView = options?.controlPanel?.hide
+		? PanelsView.Split
+		: storedView;
 	const isSplitView = panelsView === PanelsView.Split;
 
 	// Hiding a panel collapses it to zero size; it stays mounted. This is
@@ -96,6 +100,9 @@ export const ResizablePanels = () => {
 	const { defaultLayout, onLayoutChanged } = useDefaultLayout({
 		id: autoSaveId ?? "live-demo-resizable-panels",
 		storage: autoSaveId && mounted ? localStorage : noopStorage,
+		// The view toggle also changes the layout. Saving its 0/100 would bring
+		// Split view back with one panel all but closed after a reload.
+		onlySaveAfterUserInteractions: true,
 	});
 
 	const wrapperSize = useElementSize();

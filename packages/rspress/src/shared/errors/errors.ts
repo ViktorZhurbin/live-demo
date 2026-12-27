@@ -60,6 +60,10 @@ export class LiveDemoError<K extends ErrorCode = ErrorCode> extends Error {
 	}
 }
 
+/** Demo code can throw anything, `null` and `undefined` included. */
+export const toError = (thrown: unknown): Error =>
+	thrown instanceof Error ? thrown : new Error(String(thrown));
+
 /**
  * Normalizes any thrown value into a payload.
  * Preserves .payload when present; wraps others as UNEXPECTED.

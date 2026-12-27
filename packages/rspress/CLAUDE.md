@@ -233,7 +233,16 @@ Architecture above is the same rule applied to a single value.
 
 ### Vitest
 
-Test build-time logic in a `node` environment.
+Tests run in a `node` environment, except `tests/web/ui/`, which renders the
+whole widget in jsdom (`renderDemo.tsx`). jsdom computes no layout: `setup.ts`
+gives every element the same size, so a test about real sizes or scrolling
+belongs in Playwright.
+
+Test the `ui` options there. `ui` is site-wide, so `website/`, and with it
+Playwright, only ever runs one configuration.
+
+Vitest hides the console output of passing tests when an agent runs it. Use
+`pnpm vitest run --reporter=default` to see warnings such as a missing `act`.
 
 Fixtures live in `tests/fixtures/`. **Read its README before adding one.**
 Two bugs have shipped past a fully green suite because a fixture had the
@@ -249,24 +258,6 @@ include it, `pre-push` does not.
 ### Playwright
 
 Test `web/` components against the actual `website/` through the preview build.
-
-### The `ui` options have no behavioral coverage
-
-`controlPanel.hide`, `fileTabs.hide`, `fileTabs.hideSingleTab` and
-`editor.tabSize` are documented in `customization.mdx` and rendered by no test.
-`remarkPlugin.test.ts` asserts only that one of them survives the build→runtime
-transport as a forwarded attribute.
-
-That's structural, not a backlog item. `ui` is a **site-wide** plugin option, so
-`website/` can only ever build with one configuration — asserting `hide: true`
-would mean hiding that band on the real docs site. The unit suite can't reach
-them either: `environment: "node"`, no DOM, and `.tsx` deliberately excluded
-from coverage (see `vitest.config.ts`'s comment). Closing the gap means a DOM
-test environment or a second Playwright project with its own rspress config,
-both judged out of proportion to four options at this project's scale.
-
-So: treat these four as unverified when you change anything they touch, and
-check them by hand.
 
 ## Limitations (of demo code, not the plugin's own source)
 

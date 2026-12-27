@@ -11,28 +11,27 @@
   one-page Rspress 2.2.1 site that uses the built plugin with default settings.
 - **Not covered:** nothing was checked in a real browser. Payload was not measured
   again. Nothing was tested on `@rspress/core` 2.0.0.
-- IDs start at F10. Earlier audits used F1 to F9. Fixed findings are removed: F10
-  and F11 so far.
+- IDs start at F10. Earlier audits used F1 to F9. Fixed findings are removed:
+  F10 to F14, F18, F19, F22 and F23 so far.
 
 ## Decisions
 
 Findings below do not reopen these, except where they say so.
 
-| Decision                                                                                 | Source                                   |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------- |
-| No bundler, sandbox, iframe or non-React mount                                           | ADR 0001, ADR 0003                       |
-| Sucrase, with specifiers read from its output. No JSX tag validation                     | ADR 0002                                 |
-| A page with no demo loads zero plugin bytes. Payload claims need a deploy measurement    | ADR 0004                                 |
-| Chrome colors come from `--rp-*` variables. Syntax colors are out of scope               | ADR 0005                                 |
-| Keep `@uiw/react-codemirror`                                                             | `.shelved-questions.md`                  |
-| No static preview, no tree-shaking of externals                                          | `.shelved-questions.md`                  |
-| CDN externals, CSS Modules, per-block meta, `previewLanguages` stay parked               | `.open-questions.md`                     |
-| A build-side import that Sucrase later elides is accepted                                | `CLAUDE.md`, "The second contract"       |
-| Build state is per plugin instance and passed as parameters. `warnOnce` is the exception | `CLAUDE.md`, "Build-time state"          |
-| No Windows paths, option validation, `.md` demos, or recovery from failed reads          | `CLAUDE.md`, "Deliberately not handled"  |
-| `file=` needs an extension                                                               | `CLAUDE.md`, "Limitations"               |
-| A syntax error in a demo file fails the build. One in an inline block does not           | `CLAUDE.md`, `collectInlineImports.ts`   |
-| No DOM test environment (decided for the four `ui` options)                              | `CLAUDE.md`, "Testing". See **D1** below |
+| Decision                                                                                 | Source                                  |
+| ---------------------------------------------------------------------------------------- | --------------------------------------- |
+| No bundler, sandbox, iframe or non-React mount                                           | ADR 0001, ADR 0003                      |
+| Sucrase, with specifiers read from its output. No JSX tag validation                     | ADR 0002                                |
+| A page with no demo loads zero plugin bytes. Payload claims need a deploy measurement    | ADR 0004                                |
+| Chrome colors come from `--rp-*` variables. Syntax colors are out of scope               | ADR 0005                                |
+| Keep `@uiw/react-codemirror`                                                             | `.shelved-questions.md`                 |
+| No static preview, no tree-shaking of externals                                          | `.shelved-questions.md`                 |
+| CDN externals, CSS Modules, per-block meta, `previewLanguages` stay parked               | `.open-questions.md`                    |
+| A build-side import that Sucrase later elides is accepted                                | `CLAUDE.md`, "The second contract"      |
+| Build state is per plugin instance and passed as parameters. `warnOnce` is the exception | `CLAUDE.md`, "Build-time state"         |
+| No Windows paths, option validation, `.md` demos, or recovery from failed reads          | `CLAUDE.md`, "Deliberately not handled" |
+| `file=` needs an extension                                                               | `CLAUDE.md`, "Limitations"              |
+| A syntax error in a demo file fails the build. One in an inline block does not           | `CLAUDE.md`, `collectInlineImports.ts`  |
 
 ## Verdict
 
@@ -44,77 +43,11 @@ The defects sit at the edges, in two places:
 
 - **Where build and runtime resolve imports.** The two halves disagree on
   directory imports (F15).
-- **In the `.tsx` files,** which have no unit tests (F12, F13, F14, F18, F19).
+- **In the `.tsx` files,** which had no unit tests. Fixed with theme B.
 
 ## Findings
 
 **Marked for fixing (2026-12-27):** all findings, except the docblock item in F25.
-
-### Theme B: editor and preview state
-
-**F12 · med · visible · confirmed.** Undo after a tab switch overwrites a file with
-another file's source. `src/web/ui/Editor/Editor.tsx:18`
-
-All tabs share one CodeMirror instance, and the wrapper puts the content swap in the
-undo history. Open a multi-file demo, click the second tab, press Ctrl+Z: the second
-file now holds the first file's code, and the preview breaks.
-
-_Fix:_ `key={activeFile}` on `ReactCodeMirror` (checked). Undo history and scroll
-position then reset on each tab switch.
-
-**F13 · med · visible · confirmed.** An older compile can overwrite a newer one.
-`src/web/ui/CodeRunner/CodeRunner.tsx:65`
-
-`getComponent` is async and has no ordering guard. Add an import of a package that
-loads slowly, then remove it: the second version renders, then the first one finishes
-and replaces it. The preview no longer matches the editor until the next edit. A late
-error does the same.
-
-_Fix:_ count runs in a ref, and ignore a result or error from any run but the latest.
-Increase the count before the early return for unchanged files: removing the import
-restores the rendered source, so that run takes the early return.
-
-**F14 · med · visible · confirmed.** With `autoSaveId`, Split view can come back with
-a 1% panel. `src/web/ui/ResizablePanels/ResizablePanels.tsx:96`
-
-The view toggle collapses a panel through the library, and `useDefaultLayout` saves
-that 0/100 layout. Choose Preview, reload, choose Split: the editor opens at 1% and
-that size is saved. The docs site sets `autoSaveId`, so it is affected.
-
-_Fix:_ pass `onlySaveAfterUserInteractions: true` (checked; the option exists in
-4.12.2, the lowest version we allow). Readers with a saved 0/100 layout keep it until
-they drag the panel.
-
-**F18 · low · visible · confirmed.** Some thrown values show no error.
-`src/web/ui/CodeRunner/CodeRunner.tsx:84`
-
-`setError(e as Error)` does not normalize. At module level, `throw "boom"` gives an
-empty red overlay, and `throw null` leaves "Loading demo…" on screen forever.
-_Fix:_ normalize in the `catch`, with one helper shared with `Preview`'s `handleError`.
-Normalizing inside `setError` is not enough: `undefined` means "reset" there, so
-`throw undefined` would still hang.
-
-**F19 · low · visible · confirmed.** A hidden toolbar can lock the reader in one view.
-`src/web/ui/ResizablePanels/ResizablePanels.tsx:53`
-
-The view is read from `localStorage` even when `controlPanel.hide` is set. A reader
-who chose "Editor" before the site hid the toolbar never sees the preview again.
-_Fix:_ use Split when the toolbar is hidden.
-
-**F22 · low · visible · reasoned.** The top of a tall demo cannot be reached.
-`src/web/ui/Preview/Preview.module.css:1`
-
-The wrapper has a fixed height and `align-items: center`, inside a scrolling panel.
-Content taller than the panel overflows at both ends, and the top part cannot be
-scrolled to. A demo taller than 400px in a browser would confirm it.
-_Fix:_ `align-items: safe center`, and the same for `justify-content`.
-
-**F23 · low · internal · confirmed.** The editor is reconfigured on every keystroke.
-`src/web/ui/Editor/Editor.tsx:22`
-
-`extensions` and `basicSetup` are new objects on each render, and the wrapper
-reconfigures when they change: 5 keystrokes, 5 reconfigurations. _Fix:_ `useMemo` for
-both.
 
 ### Theme C: import resolution
 
@@ -209,11 +142,6 @@ only:
 
 ## Decisions made (2026-12-27)
 
-- **D1. Add a DOM test environment?** `CLAUDE.md` rejected one for the four `ui`
-  options. New evidence: six of the UI findings above were reproduced in jsdom with
-  about 50 lines of setup. **Yes, with theme B.** Only the test files that need a DOM
-  use it, the rest stay on `node`. Update "The `ui` options have no behavioral
-  coverage" in `CLAUDE.md`, since its reasoning no longer holds.
 - **D2. Take syntax colors from Rspress?** See `@uiw/codemirror-theme-vscode` below.
   ADR 0005 leaves syntax colors out on purpose, so this needs an ADR change. **No.**
   Parked in `docs/explorations/.open-questions.md`.
@@ -229,8 +157,8 @@ Install sizes are `du` on the installed package, not reader payload.
 | `@mantine/hooks`               | **keep**   | `useLocalStorage` syncs all demos on a page and across browser tabs. `useFullscreenElement` handles vendor prefixes. Local copies would be larger than the other three hooks save. No dependencies, active. |
 | `react-error-boundary`         | **keep**   | `Preview` needs `resetKeys` and `onError`, and that reset logic is easy to get wrong. No dependencies, active.                                                                                              |
 | `@uiw/codemirror-theme-vscode` | **keep**   | Core exposes `--shiki-token-*` variables, so a replacement is possible. It would match the site's code blocks and remove the `isDark` prop chain. It changes every demo's look: see D2.                     |
-| `react-resizable-panels`       | **keep**   | F14 is our configuration, not a library fault. Active.                                                                                                                                                      |
-| `@uiw/react-codemirror`        | **keep**   | Closed. F12 and F23 have small fixes on top of it.                                                                                                                                                          |
+| `react-resizable-panels`       | **keep**   | F14 was our configuration, not a library fault. Active.                                                                                                                                                     |
+| `@uiw/react-codemirror`        | **keep**   | Closed. F12 and F23 had small fixes on top of it.                                                                                                                                                           |
 | `@codemirror/lang-javascript`  | **keep**   | The editor's language support. Active.                                                                                                                                                                      |
 | `sucrase`                      | **keep**   | Closed. `using`, `accessor`, `satisfies`, `const` type parameters and the regex `v` flag all pass. `import defer` is rejected with a clear parse error. F17 is our configuration.                           |
 | `oxc-parser`                   | **keep**   | Build-time only. Active.                                                                                                                                                                                    |

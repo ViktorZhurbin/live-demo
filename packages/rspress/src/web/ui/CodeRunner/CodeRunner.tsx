@@ -7,6 +7,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { toError } from "~shared/errors";
 import type { LiveDemoFiles } from "~shared/types";
 import { prefetchImports } from "~web/compiler/prefetchImports";
 import { runCode } from "~web/compiler/runCode";
@@ -62,7 +63,15 @@ export const CodeRunner = ({
 		null,
 	);
 
+	// A compile can wait on a package download, so an older one can finish after
+	// a newer one. Only the latest may touch state.
+	const latestRun = useRef(0);
+
 	const getComponent = async (files: LiveDemoFiles) => {
+		// Counted before the early return below: reverting an edit takes that
+		// return, and still has to supersede the compile the edit started.
+		const run = ++latestRun.current;
+
 		try {
 			const filesKey = JSON.stringify(files);
 
@@ -74,14 +83,18 @@ export const CodeRunner = ({
 			// objects it deliberately allows.
 			const component = await runCode({ entryFileName, files });
 
+			if (run !== latestRun.current) return;
+
 			setError(undefined);
 			setPrevFilesKey(filesKey);
 			setDynamicComponent(createElement(component as FC));
 		} catch (e) {
+			if (run !== latestRun.current) return;
+
 			// The overlay only shows the message; keep the stack reachable for
 			// whoever is actually debugging the demo.
 			console.error(e);
-			setError(e as Error);
+			setError(toError(e));
 		}
 	};
 

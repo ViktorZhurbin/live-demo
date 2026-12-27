@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { toPayload } from "~shared/errors";
+import { toError, toPayload } from "~shared/errors";
 import { useLiveDemoContext } from "~web/context/LiveDemoProvider";
 import { CodeRunner } from "~web/ui/CodeRunner/CodeRunner";
 
@@ -44,7 +44,7 @@ export const Preview = () => {
 	) : null;
 
 	const handleError = (error: unknown) => {
-		setError(error instanceof Error ? error : new Error(String(error)));
+		setError(toError(error));
 	};
 
 	return (

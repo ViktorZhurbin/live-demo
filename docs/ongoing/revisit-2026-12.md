@@ -149,8 +149,8 @@ One session per theme. Phase 5 adds its themes to this list.
       `demoDependencyLoader.ts`.
 - [x] Theme A, MDX scan and build cache: F10, F11. Replaced
       `rsbuild-plugin-virtual-module`.
-- [ ] Theme B, editor and preview state: F12, F13, F14, F18, F19, F22, F23.
-      Add the DOM test environment (D1).
+- [x] Theme B, editor and preview state: F12, F13, F14, F18, F19, F22, F23.
+      Added the DOM test environment (D1): `tests/web/ui/`.
 - [ ] Theme C, import resolution: F15, F16, F17, F20, F21.
 - [ ] Theme D, docs and consistency: F24, F25. Inline the `@tabler/icons-react` icons
       and `clsx`.
@@ -158,12 +158,6 @@ One session per theme. Phase 5 adds its themes to this list.
 Tests. Write the failing test first, and check that it fails for the reason in the
 finding.
 
-- **Theme B** has no unit coverage today, so add the DOM test environment before
-  any fix. F12, F13, F14, F18, F19 and F23 were reproduced in jsdom, so each needs
-  a test there. F13 needs a package load that the test can delay. F22 is layout,
-  which jsdom does not compute: add an e2e test with a demo taller than the panel.
-  With the DOM environment in place, also cover the four `ui` options that
-  `CLAUDE.md` lists as untested.
 - **Theme C** has good suites. Add the F15 and F16 cases to
   `buildToRuntime.test.ts`, because the bug is that the two halves disagree and a
   test of one half cannot show it. F17, F20 and F21 need a case in the unit test of
@@ -202,16 +196,17 @@ finding.
 ## Handoff
 
 - Phase 5: findings are in `packages/rspress/AUDIT.md`. Each entry has
-  the agreed fix. Theme B is next.
+  the agreed fix. Theme C is next.
 - Theme A added `pnpm test:site`: two real `rspress build` runs with the persistent
   cache on, about 6 seconds. `verify` and CI run it. The same two builds passed by
   hand on `@rspress/core` 2.0.0.
 - Version numbers in this file are from npm on 2026-12-26.
-- After phase 2, `pnpm check:all` passes on Node 24.24.0: 278 unit tests and 25
-  e2e tests. CI has not run on these changes yet.
+- After theme B, `pnpm check:all` passes on Node 24.24.0: 325 unit tests and 26
+  e2e tests.
+- jsdom needs Node 24.15 or later. If the shell has an older default, run commands
+  with `fnm exec --using=24.24.0 pnpm ...`.
 - The dev-mode fixes (`LiveDemoProvider.tsx`, `demoDependencyLoader.ts`) have no
-  end-to-end test: unit tests have no DOM, and e2e runs the production build. They
-  were checked with a dev server
+  end-to-end test, because e2e runs the production build. They were checked with a dev server
   loaded in jsdom, on core 2.0.0 and 2.2.1.
 - `pnpm outdated -r` lists two packages, both on purpose:
   - `three` 0.187.0 (latest 0.188.0): `postprocessing` 6.39.6 has the peer range

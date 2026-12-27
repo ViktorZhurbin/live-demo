@@ -1,1 +1,6 @@
-export { formatSplicedMessage, LiveDemoError, toPayload } from "./errors";
+export {
+	formatSplicedMessage,
+	LiveDemoError,
+	toError,
+	toPayload,
+} from "./errors";

@@ -8,5 +8,4 @@
 		"~web/*": ["./src/web/*"],
 	},
 	"ignoreBinaries": ["tsc"],
-	"ignoreUnresolved": ["_live_demo_virtual_modules"],
 }
