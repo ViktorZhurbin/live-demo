@@ -22,6 +22,18 @@ Maintaining this file:
   that only made an error message or edge case more correct is Fixed.
 -->
 
+## [Unreleased]
+
+### Added
+
+- `EditorOptions` is exported from `@live-demo/rspress`, next to
+  `FileTabsOptions` and `ResizablePanelsOptions`.
+
+### Fixed
+
+- In dev mode, editing a demo's source on disk now updates a demo that is
+  already on screen. It previously kept the old source until a page reload.
+
 ## [3.0.2] - 2026-08-09
 
 ### Fixed

@@ -120,6 +120,11 @@ about a file is documented in the file itself.
 them external in `dist/` and the real runtime copy must be
 `@rspress/core`'s own. Don't delete or move them.
 
+`@rspress/core`'s peer range is `>=2.0.0` because 2.0.0 is tested: on
+2026-12-27 a site on 2.0.0 and one on 2.2.1 both built, mounted a demo, and
+applied an MDX edit in dev. The repo itself only tests the installed version,
+so repeat that check before using a newer core API.
+
 ### The build→runtime seam
 
 The one contract spanning both phases: **`files` is keyed by each file's path

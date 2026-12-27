@@ -26,7 +26,7 @@ The machine has 4 GB of RAM: run install, build, unit tests and e2e one at a tim
 | Node version            | 22 → 24, closer than 26 to the versions plugin users run       | done    |
 | Old-version docs        | Remove v1/v2 install help and the v2.0.6 payload columns       | done    |
 | Historical records      | Keep `CHANGELOG.md`, ADRs and `docs/explorations/` as they are | decided |
-| Rspress peer range      | Decide in phase 4                                              | open    |
+| Rspress peer range      | Keep `>=2.0.0`, tested on 2.0.0 and 2.2.1                      | done    |
 
 Reason for pnpm: scripts, CI, the lockfile, `workspace:*` and the release
 procedure all use it. A switch edits all of these and fixes no known problem.
@@ -91,22 +91,25 @@ packages with a reason recorded in Handoff.
 **Done when:** `rg -i 'rspress v1|rspress@[12]\b|v2\.0\.6' README.md website/docs packages/rspress/README.md packages/rspress/RELEASING.md`
 returns nothing, and `pnpm build:web` passes.
 
-### [ ] 4. Upstream decisions
+### [x] 4. Upstream decisions
 
-Start from "Upstream state" below. Each item ends as a decision: do it, park it
-in `docs/explorations/.open-questions.md`, or drop it.
-
-- [ ] Read the release notes for 2.0.19–2.0.23 and 2.1.1–2.1.6. Only 2.1.0, 2.2.0
-      and 2.2.1 have been read.
-- [ ] Peer range `@rspress/core >=2.0.0`: keep it, or raise it to a tested minimum.
-- [ ] Rspress 2.2 `filename="..."` fence meta: check what a `live` fence does with
-      it, and whether it should name the file tab of an inline demo.
-- [ ] Confirm that dev-mode edits to an inline demo reach a mounted widget.
-      `LiveDemoProvider.tsx` reads `pluginProps.files` only as initial state.
-      Upstream added an effect for the same pattern after 2.0.18.
-- [ ] Re-check each `.open-questions.md` entry against Rspress 2.2.
-- [ ] Decide whether `EditorOptions` becomes a public type export, as
-      `FileTabsOptions` and `ResizablePanelsOptions` are.
+- [x] Release notes 2.0.19–2.0.23 and 2.1.1–2.1.6: one relevant change, #3532
+      (playground hot updates). The same bug was in this plugin, see below.
+- [x] Peer range: keep `>=2.0.0`. Tested on 2.0.0 and 2.2.1.
+- [x] `filename="..."` on a `live` fence: it has no effect. Parked under
+      "Per-block meta options" in `.open-questions.md`.
+- [x] Dev-mode edits to a mounted demo: they did not reach it. Fixed in
+      `LiveDemoProvider.tsx`.
+- [x] `.open-questions.md` against Rspress 2.2:
+  - `resolve.alias`: works with no plugin code. Documented in `customization.mdx`.
+  - Logger: dropped. It would change one `console.warn`.
+  - `rp-not-doc`: dropped. Core's prose rules select elements such as `p`, `h1`
+    and `table`, which the toolbar, tabs and editor do not use. A demo author can
+    put the class on their own root element.
+  - Recompile on an imported file's change: a loader fixes it. See phase 6.
+  - CDN externals, `previewLanguages`, CSS Modules, per-block meta: still parked.
+    Nothing in 2.2 changes them.
+- [x] `EditorOptions`: exported.
 
 **Done when:** every item has a recorded decision.
 
@@ -138,7 +141,10 @@ marked which findings to fix.
 
 ### [ ] 6. Fixes
 
-One session per theme. Phase 5 replaces this line with the list of themes.
+One session per theme. Phase 5 adds its themes to this list.
+
+- [ ] Decide on the `addDependency` loader ("Dev mode: nothing triggers a
+      recompile" in `.open-questions.md`), and add it if accepted.
 
 **Done when:** `AUDIT.md` is empty and deleted.
 
@@ -169,6 +175,9 @@ One session per theme. Phase 5 replaces this line with the list of themes.
 - Version numbers in this file are from npm on 2026-12-26.
 - After phase 2, `pnpm check:all` passes on Node 24.24.0: 278 unit tests and 25
   e2e tests. CI has not run on these changes yet.
+- The phase 4 fix in `LiveDemoProvider.tsx` has no automated test: unit tests have
+  no DOM, and e2e runs the production build. It was checked with a dev server
+  loaded in jsdom, on core 2.0.0 and 2.2.1.
 - `pnpm outdated -r` lists two packages, both on purpose:
   - `three` 0.187.0 (latest 0.188.0): `postprocessing` 6.39.6 has the peer range
     `three <0.188.0`.

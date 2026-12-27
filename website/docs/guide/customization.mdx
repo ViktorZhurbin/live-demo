@@ -56,8 +56,8 @@ There's no way to hide just one of them.
 
 ### Typing the config separately
 
-`LiveDemoPluginOptions`, `ResizablePanelsOptions`, and `FileTabsOptions` are
-exported from `@live-demo/rspress`, so a `ui` object can be hoisted out of the
+`LiveDemoPluginOptions`, `ResizablePanelsOptions`, `FileTabsOptions`, and
+`EditorOptions` are exported from `@live-demo/rspress`, so a `ui` object can be hoisted out of the
 `liveDemoPluginRspress()` call and still be typed:
 
 ```ts title='rspress.config.ts'
@@ -72,6 +72,24 @@ export default defineConfig({
   plugins: [liveDemoPluginRspress(liveDemoOptions)],
 });
 ```
+
+## Importing your own library by name
+
+In a component library's own docs, add an alias so that demos import the
+library as its users do, but resolve to its source:
+
+```ts title='rspress.config.ts'
+export default defineConfig({
+  plugins: [liveDemoPluginRspress()],
+  builderConfig: {
+    resolve: {
+      alias: { "my-lib": path.join(__dirname, "../src/index.ts") },
+    },
+  },
+});
+```
+
+A demo can then use `import { Button } from "my-lib"`.
 
 ## Theming
 

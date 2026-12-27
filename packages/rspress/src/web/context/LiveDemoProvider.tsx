@@ -47,8 +47,8 @@ function LiveDemoProvider({
 
 	// Memoized because this JSON.parses every file's full source: unmemoized it
 	// re-parsed the whole demo on every keystroke (each `setFiles` re-renders
-	// this provider), and only `options`/`entryFileName` are read after mount —
-	// `files` is used once, as the initial state below.
+	// this provider). `files` seeds the state below, and is read again only when
+	// the source itself changes.
 	//
 	// It also gives `options` a stable identity, which consumers now rely on:
 	// they merge it into their own props, and must not mutate it.
@@ -59,6 +59,21 @@ function LiveDemoProvider({
 
 	const [files, setFiles] = useState(pluginProps.files);
 	const [activeFile, setActiveFile] = useState(pluginProps.entryFileName);
+
+	// Fast Refresh keeps this state across a dev-server MDX edit, so new source
+	// has to replace it explicitly. Compares the raw string, not `pluginProps`:
+	// a page re-render passes a new props object with the same source, and that
+	// must not discard what the reader typed.
+	const [prevRawFiles, setPrevRawFiles] = useState(rawPluginProps.files);
+
+	if (rawPluginProps.files !== prevRawFiles) {
+		setPrevRawFiles(rawPluginProps.files);
+		setFiles(pluginProps.files);
+
+		if (!(activeFile in pluginProps.files)) {
+			setActiveFile(pluginProps.entryFileName);
+		}
+	}
 
 	const updateFiles = useCallback((update: LiveDemoFiles) => {
 		setFiles((prevFiles) => ({ ...prevFiles, ...update }));
