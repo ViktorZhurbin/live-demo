@@ -151,17 +151,14 @@ One session per theme. Phase 5 adds its themes to this list.
       `rsbuild-plugin-virtual-module`.
 - [x] Theme B, editor and preview state: F12, F13, F14, F18, F19, F22, F23.
       Added the DOM test environment (D1): `tests/web/ui/`.
-- [ ] Theme C, import resolution: F15, F16, F17, F20, F21.
+- [x] Theme C, import resolution: F15, F16, F17, F20, F21.
+- [x] F26, found during theme C: imports that leave the entry directory and come back.
 - [ ] Theme D, docs and consistency: F24, F25. Inline the `@tabler/icons-react` icons
       and `clsx`.
 
 Tests. Write the failing test first, and check that it fails for the reason in the
 finding.
 
-- **Theme C** has good suites. Add the F15 and F16 cases to
-  `buildToRuntime.test.ts`, because the bug is that the two halves disagree and a
-  test of one half cannot show it. F17, F20 and F21 need a case in the unit test of
-  the file they change.
 - **Theme D** needs no new tests, apart from a case in `parseCodeMeta.test.ts` if the
   parser changes. The icons and `clsx` are visual: run e2e and ask the user to look
   at the toolbar.
@@ -196,12 +193,12 @@ finding.
 ## Handoff
 
 - Phase 5: findings are in `packages/rspress/AUDIT.md`. Each entry has
-  the agreed fix. Theme C is next.
+  the agreed fix. Theme D is next.
 - Theme A added `pnpm test:site`: two real `rspress build` runs with the persistent
   cache on, about 6 seconds. `verify` and CI run it. The same two builds passed by
   hand on `@rspress/core` 2.0.0.
 - Version numbers in this file are from npm on 2026-12-26.
-- After theme B, `pnpm check:all` passes on Node 24.24.0: 325 unit tests and 26
+- After theme C, `pnpm check:all` passes on Node 24.24.0: 353 unit tests and 26
   e2e tests.
 - jsdom needs Node 24.15 or later. If the shell has an older default, run commands
   with `fnm exec --using=24.24.0 pnpm ...`.

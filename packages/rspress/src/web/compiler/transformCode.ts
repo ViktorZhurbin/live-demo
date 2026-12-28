@@ -1,4 +1,5 @@
 import { LiveDemoError } from "~shared/errors";
+import { getFileExt } from "~shared/pathHelpers";
 
 import { formatCodeframe } from "./formatCodeframe";
 import { getTransform } from "./loadCompiler";
@@ -30,10 +31,9 @@ type TransformedFile = {
  * visit in the first place). A second parse of the original source couldn't
  * see that injection at all.
  *
- * The `typescript` transform is unconditional, unlike a Babel-preset-style
- * extension check: it's a no-op on plain JS, and `jsx` already handles
- * `.js(x)` fine, so branching on `filename` bought nothing but a place for a
- * `.ts`-only bug to hide (see tests/fixtures/README.md).
+ * The `typescript` transform is unconditional: it's a no-op on plain JS, and
+ * skipping it by extension once hid a bug (see tests/fixtures/README.md).
+ * `jsx` is left out for `.ts` only, where `<string>value` is a type assertion.
  *
  * `filePath` is deliberately not passed to `transform`: it only changes the
  * thrown message to `Error transforming <path>: ...`, and `filePath` is
@@ -49,7 +49,10 @@ export const transformCode = (
 	let result: { code: string };
 	try {
 		result = transform(code, {
-			transforms: ["jsx", "typescript", "imports"],
+			transforms:
+				getFileExt(filePath) === "ts"
+					? ["typescript", "imports"]
+					: ["jsx", "typescript", "imports"],
 			jsxRuntime: "automatic",
 			production: true, // otherwise emits a react/jsx-dev-runtime import
 			disableESTransforms: true, // modern browsers; skip ES5 downleveling
@@ -87,9 +90,10 @@ export const transformCode = (
 // for a bare `import 'x'`. Anchoring to those two, rather than matching
 // `require(` anywhere in the text, is what keeps the *words* `require('x')`
 // in a demo's comment or mid-line string from being read as a real import.
-// The leading `[\n;}]` covers all three positions a real one appears in:
-// after a newline, after the `;` separating hoisted requires, and directly
-// after the `}` closing an interop helper Sucrase prepends.
+// The leading group covers all four positions a real one appears in: after a
+// newline, after the `;` separating hoisted requires, directly after the `}`
+// closing an interop helper Sucrase prepends, and after a `/* comment */` on
+// the import's own line, which Sucrase keeps in place.
 //
 // Still fooled by a demo string whose *own* line starts with `require('x')`
 // (a fenced code sample in a template literal, say): Sucrase passes strings
@@ -102,7 +106,7 @@ export const transformCode = (
 // Sucrase upgrade ever changes these emit shapes, that suite fails rather
 // than this regex quietly missing a specifier.
 const REQUIRE_RE =
-	/(?:^|[\n;}])[ \t]*(?:var [\w$]+ = )?require\((['"])([^'"]*)\1\)/g;
+	/(?:^|[\n;}]|\*\/)[ \t]*(?:var [\w$]+ = )?require\((['"])([^'"]*)\1\)/g;
 
 function extractRequireSpecifiers(code: string): string[] {
 	const seen = new Set<string>();

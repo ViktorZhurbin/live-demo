@@ -55,6 +55,16 @@ Maintaining this file:
   thrown value. It previously showed an empty overlay or "Loading demo…" forever.
 - The top and left edges of a demo larger than the preview panel can now be scrolled
   to.
+- A demo can import a directory by dots alone: `from ".."`, `"."`, `"../"` or `"./"`.
+- A demo can import a file outside its folder that imports from that folder again, such
+  as a library index that re-exports the component next to the demo.
+- A demo can import a file with a dot in its name without the extension:
+  `./Button.styles` finds `Button.styles.ts`.
+- Angle-bracket type assertions (`<string>value`) now work in `.ts` files and
+  `ts live` blocks. JSX in a `ts live` block is now a syntax error; use `tsx`.
+- A package imported only as `import { type A }` is no longer downloaded with the demo.
+- Type annotations in a `jsx live` or `js live` block, or a comment before an import
+  on the same line, no longer cause "Can't resolve" for a package the demo imports.
 
 ## [3.0.2] - 2026-08-09
 

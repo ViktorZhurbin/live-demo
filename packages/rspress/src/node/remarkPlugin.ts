@@ -143,7 +143,7 @@ export const remarkPlugin: Plugin<[RemarkPluginProps], Root> = ({
 			entryFile: ReturnType<typeof resolveFileInfo>,
 			entryContent?: string,
 		) {
-			const { files, externalImports } = collectDemoFiles({
+			const { files, externalImports, entryDir } = collectDemoFiles({
 				absolutePath: entryFile.absolutePath,
 				mdxPath: vfile.path,
 				moduleCache,
@@ -162,6 +162,7 @@ export const remarkPlugin: Plugin<[RemarkPluginProps], Root> = ({
 				...(externalImports.size > 0 && {
 					externalImports: [...externalImports],
 				}),
+				...(entryDir && { entryDir }),
 			};
 
 			const props = getPropsWithOptions(baseProps, options);

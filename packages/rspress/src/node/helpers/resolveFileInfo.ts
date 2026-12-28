@@ -14,8 +14,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { LiveDemoError } from "~shared/errors";
-import { getPossiblePaths } from "~shared/pathHelpers";
+import {
+	createUnresolvedImportError,
+	getPossiblePaths,
+} from "~shared/pathHelpers";
 import type { PathWithAllowedExt } from "~shared/types";
 
 type ResolveFileInfo = {
@@ -35,29 +37,7 @@ export const resolveFileInfo = ({
 }: ResolveFileInfo) => {
 	const absolutePath = path.join(dirname, importPath);
 
-	let pathsToCheck: PathWithAllowedExt[];
-
-	try {
-		pathsToCheck = getPossiblePaths(absolutePath);
-	} catch (err) {
-		// `getPossiblePaths` only knows the path, not who imported it — add
-		// that context here, the one place both are in scope. Match on the
-		// code, not just the class: anything else it may one day throw isn't
-		// necessarily an extension problem and must propagate unrelabeled.
-		if (
-			err instanceof LiveDemoError &&
-			err.payload.code === "IMPORT_EXTENSION_NOT_SUPPORTED"
-		) {
-			throw new LiveDemoError("IMPORT_EXTENSION_NOT_SUPPORTED", {
-				importPath,
-				importer,
-				mdxPath,
-			});
-		}
-		throw err;
-	}
-
-	for (const candidate of pathsToCheck) {
+	for (const candidate of getPossiblePaths(absolutePath, importPath)) {
 		if (fs.existsSync(candidate)) {
 			const fileName = path.basename(candidate) as PathWithAllowedExt;
 
@@ -65,9 +45,5 @@ export const resolveFileInfo = ({
 		}
 	}
 
-	throw new LiveDemoError("IMPORT_NOT_RESOLVED", {
-		importPath,
-		importer,
-		mdxPath,
-	});
+	throw createUnresolvedImportError({ importPath, importer, mdxPath });
 };

@@ -25,6 +25,7 @@ type LiveDemoContextValue = {
 	fullscreen: ReturnType<typeof useFullscreenElement>;
 	options: LiveDemoPropsFromPlugin["options"];
 	entryFileName: LiveDemoPropsFromPlugin["entryFileName"];
+	entryDir: LiveDemoPropsFromPlugin["entryDir"];
 	externalImports: LiveDemoPropsFromPlugin["externalImports"];
 	initialWidth: number | undefined;
 };
@@ -95,6 +96,7 @@ function LiveDemoProvider({
 
 				options: pluginProps.options,
 				entryFileName: pluginProps.entryFileName,
+				entryDir: pluginProps.entryDir,
 				externalImports: pluginProps.externalImports,
 			}}
 		>

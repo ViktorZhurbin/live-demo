@@ -12,7 +12,7 @@
 - **Not covered:** nothing was checked in a real browser. Payload was not measured
   again. Nothing was tested on `@rspress/core` 2.0.0.
 - IDs start at F10. Earlier audits used F1 to F9. Fixed findings are removed:
-  F10 to F14, F18, F19, F22 and F23 so far.
+  F10 to F23 and F26 so far.
 
 ## Decisions
 
@@ -41,69 +41,12 @@ restructure is proposed.
 
 The defects sit at the edges, in two places:
 
-- **Where build and runtime resolve imports.** The two halves disagree on
-  directory imports (F15).
+- **Where build and runtime resolve imports.** Fixed with theme C.
 - **In the `.tsx` files,** which had no unit tests. Fixed with theme B.
 
 ## Findings
 
 **Marked for fixing (2026-12-27):** all findings, except the docblock item in F25.
-
-### Theme C: import resolution
-
-**F15 · med · visible · confirmed.** Imports of a directory by dots alone fail.
-`src/shared/pathHelpers.ts:6`
-
-| Import  | Build                                                    | Runtime                            |
-| ------- | -------------------------------------------------------- | ---------------------------------- |
-| `".."`  | read as a package, so `import('..')` reaches the bundler | "Can't resolve .."                 |
-| `"."`   | same                                                     | "Can't resolve ."                  |
-| `"../"` | finds `../index.ts`                                      | "`..` isn't a supported file type" |
-| `"./"`  | finds `index.ts`                                         | "Couldn't resolve `./`"            |
-
-In the last two rows the build passes and the demo breaks for readers. Component
-libraries often write `from ".."`.
-
-_Fix:_ end the regex with `(\/|$)`, and treat a path that is empty or ends in `.`,
-`..` or `/` as a directory in `getPossiblePaths`. Add all four to
-`buildToRuntime.test.ts`.
-
-**F16 · med · visible · confirmed.** `./Button.styles` is rejected although
-`Button.styles.ts` exists. `src/shared/pathHelpers.ts:91`
-
-`getFileExt` reads `styles` as the extension, and the build stops with "isn't a
-supported file type". TypeScript and bundlers resolve this import.
-
-_Fix:_ for an unknown extension, try the supported ones appended to the full name,
-and keep the current error if none exists, so `./styles.css` still gets the clear
-message. `getPossiblePaths` throws before any lookup today, so both callers change:
-`resolveFileInfo` and `resolveLocalImport`. Add the case to `buildToRuntime.test.ts`.
-
-**F17 · low · visible · confirmed.** `<string>value` in a `.ts` file builds but fails
-in the browser. `src/web/compiler/transformCode.ts:52`
-
-The `jsx` transform is always on, so Sucrase reads the assertion as JSX. Generic
-arrows (`<T>(x: T) => x`) work. The docblock says a check on the extension "bought
-nothing"; this is the case it missed. _Fix:_ leave out `jsx` for `.ts` files.
-
-**F20 · low · visible · confirmed.** `import { type Root } from "hast"` reaches the
-bundler. `src/node/helpers/extractSourcePath.ts:22`
-
-Only `import type { … }` is skipped. The package is added to the virtual module and
-downloaded for nothing. For a package that has only types, the site build should fail
-(reasoned). This does not need Sucrase's elision rules: the syntax alone decides.
-_Fix:_ also skip a statement whose specifiers are all marked `type`.
-
-**F21 · low · visible · confirmed.** Two cases where an import is found on one side
-only:
-
-- `src/node/helpers/collectInlineImports.ts:40`: a type annotation in a `jsx live`
-  block makes oxc return no imports. The runtime accepts the same code, so the demo
-  fails with "Can't resolve" for a package it does import. _Fix:_ parse inline
-  blocks as `tsx`, except `ts`.
-- `src/web/compiler/transformCode.ts:104`: `/* note */ import a from "a"` on one line
-  is not matched by `REQUIRE_RE`, so `a` is not loaded before evaluation. _Fix:_
-  allow `*/` before the match, and add the case to `transformCode.test.ts`.
 
 ### Theme D: docs and consistency
 
@@ -160,5 +103,5 @@ Install sizes are `du` on the installed package, not reader payload.
 | `react-resizable-panels`       | **keep**   | F14 was our configuration, not a library fault. Active.                                                                                                                                                     |
 | `@uiw/react-codemirror`        | **keep**   | Closed. F12 and F23 had small fixes on top of it.                                                                                                                                                           |
 | `@codemirror/lang-javascript`  | **keep**   | The editor's language support. Active.                                                                                                                                                                      |
-| `sucrase`                      | **keep**   | Closed. `using`, `accessor`, `satisfies`, `const` type parameters and the regex `v` flag all pass. `import defer` is rejected with a clear parse error. F17 is our configuration.                           |
+| `sucrase`                      | **keep**   | Closed. `using`, `accessor`, `satisfies`, `const` type parameters and the regex `v` flag all pass. `import defer` is rejected with a clear parse error. F17 was our configuration.                          |
 | `oxc-parser`                   | **keep**   | Build-time only. Active.                                                                                                                                                                                    |

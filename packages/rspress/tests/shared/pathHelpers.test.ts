@@ -21,6 +21,18 @@ describe("pathHelpers", () => {
 			expect(isRelativeImport("../Button.tsx")).toBe(true);
 		});
 
+		it("should return true for directory imports by dots alone", () => {
+			expect(isRelativeImport(".")).toBe(true);
+			expect(isRelativeImport("..")).toBe(true);
+			expect(isRelativeImport("./")).toBe(true);
+			expect(isRelativeImport("../..")).toBe(true);
+		});
+
+		it("should return false for names that start with dots", () => {
+			expect(isRelativeImport(".hidden")).toBe(false);
+			expect(isRelativeImport("...")).toBe(false);
+		});
+
 		it("should return false for absolute imports", () => {
 			expect(isRelativeImport("react")).toBe(false);
 			expect(isRelativeImport("@/components/Button")).toBe(false);
@@ -70,6 +82,24 @@ describe("pathHelpers", () => {
 			);
 			expect(resolveRelativePath("a", "../../b")).toBe("../b");
 		});
+
+		it.each([
+			["..", "./Button/Button", "Button", "Button"],
+			["..", "./Button", "Button", ""],
+			["../..", "./lib/Button/x", "lib/Button", "x"],
+			["../..", "./lib/Card/x", "lib/Button", "../Card/x"],
+			["../..", "./other/Button/x", "lib/Button", "../../other/Button/x"],
+			["..", "./Card/x", "Button", "../Card/x"],
+			// Climbs past the names it was given, so there's nothing to compare
+			["../..", "./lib/Button/x", "Button", "../../lib/Button/x"],
+		])(
+			"from `%s`, resolves `%s` in entry directory `%s` to `%s`",
+			(fromDir, importPath, entryDir, expected) => {
+				expect(resolveRelativePath(fromDir, importPath, entryDir)).toBe(
+					expected,
+				);
+			},
+		);
 
 		it("leaves inner dots in path segments alone", () => {
 			expect(resolveRelativePath("", "./dotted.dir/Nested")).toBe(
@@ -168,25 +198,37 @@ describe("pathHelpers", () => {
 			expect(result).toContain("my.app/Button.tsx");
 		});
 
-		it("should throw error for unsupported extensions", () => {
-			expect(() => getPossiblePaths("Button.py")).toThrow(
-				"`Button.py` isn't a supported file type",
-			);
-			expect(() => getPossiblePaths("Button.py")).toThrow(
-				"Only .js(x) and .ts(x) files are supported",
+		it("appends extensions to a name with an unsupported one", () => {
+			const result = getPossiblePaths("Button.styles");
+
+			expect(result).toContain("Button.styles.ts");
+			expect(result).not.toContain("Button.styles");
+		});
+
+		it("doesn't take an inherited Object property for an extension", () => {
+			// `fileExt in LiveDemoLanguage` would accept "constructor" here and
+			// treat `Button.constructor` as a source file.
+			expect(getPossiblePaths("Button.constructor")).not.toContain(
+				"Button.constructor",
 			);
 		});
 
-		it("rejects an inherited Object property posing as an extension", () => {
-			// `fileExt in LiveDemoLanguage` would accept "constructor" here and
-			// treat `Button.constructor` as a resolvable source file.
-			expect(() => getPossiblePaths("Button.constructor")).toThrow(
-				"isn't a supported file type",
-			);
-			expect(() => getPossiblePaths("Button.toString")).toThrow(
-				"isn't a supported file type",
-			);
-		});
+		it.each([
+			["/abs/lib", "..", "/abs/lib/index.tsx"],
+			["/abs/lib/", "../", "/abs/lib/index.tsx"],
+			["/abs/my.lib", "..", "/abs/my.lib/index.tsx"],
+			["/abs/Button/", "./Button/", "/abs/Button/index.tsx"],
+			["", ".", "index.tsx"],
+			["..", "..", "../index.tsx"],
+		])(
+			"finds only index files for path `%s` imported as `%s`",
+			(filePath, importPath, expected) => {
+				const result = getPossiblePaths(filePath, importPath);
+
+				expect(result).toHaveLength(4);
+				expect(result[0]).toBe(expected);
+			},
+		);
 
 		it("should handle absolute paths without extension", () => {
 			const result = getPossiblePaths("/absolute/path/Button");

@@ -27,6 +27,14 @@ export type LiveDemoPropsFromPlugin = {
 	 * no gain.
 	 */
 	externalImports?: string[];
+	/**
+	 * The last segments of the entry file's directory, e.g. `"lib/Button"`.
+	 *
+	 * `files` keys are relative to that directory, so the runtime can't tell
+	 * that `../Button/x` is `x` without its name. Holds only as many segments as
+	 * the demo's imports need, and is omitted when none comes back this way.
+	 */
+	entryDir?: string;
 	options?: LiveDemoPluginOptions["ui"];
 };
 

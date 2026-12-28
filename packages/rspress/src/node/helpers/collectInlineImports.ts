@@ -8,7 +8,7 @@
  * which is what the generated virtual module can resolve.
  */
 import { parseSync } from "oxc-parser";
-import type { LiveDemoLanguage } from "~shared/constants";
+import { LiveDemoLanguage } from "~shared/constants";
 import { isRelativeImport } from "~shared/pathHelpers";
 
 import { extractSourcePath } from "./extractSourcePath";
@@ -36,8 +36,14 @@ export const collectInlineImports = ({
 	code,
 	lang,
 }: CollectInlineImports): string[] => {
-	// Only the extension is load-bearing — it picks the parser's language.
-	const parsed = parseSync(`inline.${lang}`, code, { sourceType: "module" });
+	// Only the extension is load-bearing — it picks the parser's language. The
+	// runtime strips types from every language and reads JSX in all but `ts`
+	// (`transformCode.ts`), so parse the same way.
+	const parserLang =
+		lang === LiveDemoLanguage.ts ? LiveDemoLanguage.ts : LiveDemoLanguage.tsx;
+	const parsed = parseSync(`inline.${parserLang}`, code, {
+		sourceType: "module",
+	});
 
 	const imports: string[] = [];
 	for (const statement of parsed.program.body) {

@@ -132,6 +132,16 @@ describe("runCode", () => {
 		expect((App as (props: object) => string)({})).toBe("Hello, World");
 	});
 
+	it("names the file type when an unsupported import has no match", async () => {
+		const files: LiveDemoFiles = {
+			"App.tsx": `import "./styles.css"; export default () => "Hi";`,
+		};
+
+		await expect(runCode({ files, entryFileName: "App.tsx" })).rejects.toThrow(
+			"`./styles.css` from `App.tsx` isn't a supported file type",
+		);
+	});
+
 	it("transpiles TypeScript and JSX-only syntax", async () => {
 		const files: LiveDemoFiles = {
 			"App.tsx": `

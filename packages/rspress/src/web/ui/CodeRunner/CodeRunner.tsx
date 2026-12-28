@@ -18,6 +18,7 @@ const DEBOUNCE_TIME = 800;
 export type CodeRunnerProps = {
 	files: LiveDemoFiles;
 	entryFileName: string;
+	entryDir: string | undefined;
 	/** Build-time list, used only to start loading this demo's externals early. */
 	externalImports: string[] | undefined;
 
@@ -56,6 +57,7 @@ export const CodeRunner = ({
 	error,
 	setError,
 	entryFileName,
+	entryDir,
 	externalImports,
 }: CodeRunnerProps) => {
 	const [prevFilesKey, setPrevFilesKey] = useState("");
@@ -81,7 +83,7 @@ export const CodeRunner = ({
 			// the entry exported nothing, so there's no shape to re-check here —
 			// and checking for a function would reject the memo()/forwardRef()
 			// objects it deliberately allows.
-			const component = await runCode({ entryFileName, files });
+			const component = await runCode({ entryFileName, entryDir, files });
 
 			if (run !== latestRun.current) return;
 

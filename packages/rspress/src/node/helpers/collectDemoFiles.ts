@@ -32,7 +32,12 @@
  */
 import path from "node:path";
 
-import { isRelativeImport } from "~shared/pathHelpers";
+import {
+	getClimbDepth,
+	getDirName,
+	isRelativeImport,
+	resolveRelativePath,
+} from "~shared/pathHelpers";
 import type { LiveDemoFiles, PathWithAllowedExt } from "~shared/types";
 
 import type { ModuleCache } from "./analyzeModule";
@@ -71,9 +76,12 @@ export const collectDemoFiles = ({
 }: CollectDemoFiles): {
 	files: LiveDemoFiles;
 	externalImports: Set<string>;
+	/** See `LiveDemoPropsFromPlugin`. */
+	entryDir: string | undefined;
 } => {
 	const files: LiveDemoFiles = {};
 	const externalImports = new Set<string>();
+	let entryDirDepth = 0;
 
 	const visited = new Set<string>([entryPath]);
 	const queue: PathWithAllowedExt[] = [entryPath];
@@ -120,6 +128,15 @@ export const collectDemoFiles = ({
 				mdxPath,
 			});
 
+			// Without the entry directory's name, the runtime resolves this import
+			// to `climbed`. If that starts higher than the file's real key, the
+			// import came back into a directory it had left.
+			const climbed = resolveRelativePath(getDirName(filePath), dep);
+			const depth = getClimbDepth(climbed);
+			if (depth > getClimbDepth(toFilePath(child.absolutePath))) {
+				entryDirDepth = Math.max(entryDirDepth, depth);
+			}
+
 			if (!visited.has(child.absolutePath)) {
 				visited.add(child.absolutePath);
 				queue.push(child.absolutePath);
@@ -127,5 +144,10 @@ export const collectDemoFiles = ({
 		}
 	}
 
-	return { files, externalImports };
+	const entryDirName =
+		entryDirDepth > 0
+			? entryDir.split(path.sep).slice(-entryDirDepth).join("/")
+			: undefined;
+
+	return { files, externalImports, entryDir: entryDirName };
 };

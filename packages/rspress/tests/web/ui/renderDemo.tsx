@@ -6,6 +6,7 @@ import { LiveDemoRoot } from "~web/ui/LiveDemoRoot/LiveDemoRoot";
 type DemoOptions = {
 	/** The first file is the entry. */
 	files: LiveDemoFiles;
+	entryDir?: string;
 	ui?: LiveDemoPluginOptions["ui"];
 };
 
@@ -13,7 +14,7 @@ type DemoOptions = {
  * Mounts the whole widget, with props in the shape `remarkPlugin` emits, and
  * waits for the compile that starts on mount.
  */
-export const renderDemo = ({ files, ui }: DemoOptions) =>
+export const renderDemo = ({ files, entryDir, ui }: DemoOptions) =>
 	act(async () => {
 		render(
 			<LiveDemoRoot
@@ -23,6 +24,7 @@ export const renderDemo = ({ files, ui }: DemoOptions) =>
 					{
 						files: JSON.stringify(files),
 						entryFileName: JSON.stringify(Object.keys(files)[0]),
+						...(entryDir && { entryDir: JSON.stringify(entryDir) }),
 						...(ui && { options: JSON.stringify(ui) }),
 					} as React.ComponentProps<typeof LiveDemoRoot>["pluginProps"]
 				}

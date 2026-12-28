@@ -2,8 +2,8 @@ import { LiveDemoLanguage } from "./constants";
 import { LiveDemoError } from "./errors";
 import type { PathWithAllowedExt } from "./types";
 
-/** starting with ./ or ../  */
-const relativeImportRegex = /^\.{1,2}\//;
+/** `.` or `..`, alone or followed by a slash */
+const relativeImportRegex = /^\.{1,2}(\/|$)/;
 
 export const isRelativeImport = (importPath: string) =>
 	relativeImportRegex.test(importPath);
@@ -27,11 +27,19 @@ export const getDirName = (filePath: string) => {
  * above its entry file's directory, and that file's key keeps the `../`
  * prefix so both sides agree on it.
  *
+ * A path can also climb out of the entry's directory and come back into it.
+ * `entryDir` holds the names needed to see that (see `LiveDemoPropsFromPlugin`).
+ *
  * @example resolveRelativePath("x", "./utils") // "x/utils"
  * @example resolveRelativePath("x/y", "../utils") // "x/utils"
  * @example resolveRelativePath("", "../shared/theme") // "../shared/theme"
+ * @example resolveRelativePath("..", "./Button/utils", "Button") // "utils"
  */
-export const resolveRelativePath = (fromDir: string, importPath: string) => {
+export const resolveRelativePath = (
+	fromDir: string,
+	importPath: string,
+	entryDir = "",
+) => {
 	const segments = fromDir === "" || fromDir === "." ? [] : fromDir.split("/");
 
 	for (const segment of importPath.split("/")) {
@@ -51,8 +59,26 @@ export const resolveRelativePath = (fromDir: string, importPath: string) => {
 		}
 	}
 
+	// Cancel each innermost `..` against the directory name it climbed out of.
+	const entryDirNames = entryDir === "" ? [] : entryDir.split("/");
+	let climbs = countClimbs(segments);
+
+	while (climbs > 0 && segments[climbs] !== undefined) {
+		if (segments[climbs] !== entryDirNames.at(-climbs)) break;
+
+		segments.splice(climbs - 1, 2);
+		climbs--;
+	}
+
 	return segments.join("/");
 };
+
+const countClimbs = (segments: string[]) =>
+	segments.filter((segment) => segment === "..").length;
+
+/** How many directories above its base a `resolveRelativePath` result starts. */
+export const getClimbDepth = (filePath: string) =>
+	countClimbs(filePath.split("/"));
 
 /**
  * Extension of the file a path points at, or `undefined` if it has none.
@@ -80,33 +106,63 @@ export const getFileExt = (filePath: string) => {
 export const isAllowedExt = (fileExt: string): fileExt is LiveDemoLanguage =>
 	Object.hasOwn(LiveDemoLanguage, fileExt);
 
+/** Whether an import names a directory outright: its last segment is `.`, `..` or empty. */
+const isDirectoryImport = (importPath: string) =>
+	/(^|\/)\.{0,2}$/.test(importPath);
+
 /**
  * Candidate file paths an import could refer to, in resolution order.
  *
  * An import with an explicit supported extension resolves to itself.
- * An extensionless import expands to `<path>.<ext>` for every supported
- * extension, then to `<path>/index.<ext>` — so `./Button` finds either
- * `Button.tsx` or `Button/index.tsx`.
+ * Any other import expands to `<path>.<ext>` for every supported extension,
+ * then to `<path>/index.<ext>` — so `./Button` finds either `Button.tsx` or
+ * `Button/index.tsx`, and `./Button.styles` finds `Button.styles.ts`.
+ *
+ * `importPath` is the specifier as written. Joining it to a directory drops
+ * the `..` or trailing slash that marks a directory import, which only an
+ * index file can satisfy: `..` from `lib/demo` must not find `lib.ts`.
  */
-export const getPossiblePaths = (filePath: string): PathWithAllowedExt[] => {
-	const fileExt = getFileExt(filePath);
+export const getPossiblePaths = (
+	filePath: string,
+	importPath = filePath,
+): PathWithAllowedExt[] => {
+	const extensions = Object.keys(LiveDemoLanguage);
+	const dirPrefix =
+		filePath === "" || filePath.endsWith("/") ? filePath : `${filePath}/`;
+	const indexPaths = extensions.map(
+		(ext) => `${dirPrefix}index.${ext}` as PathWithAllowedExt,
+	);
 
-	if (fileExt === undefined) {
-		const extensions = Object.keys(LiveDemoLanguage);
+	if (isDirectoryImport(importPath)) return indexPaths;
 
-		return [
-			...extensions.map((ext) => `${filePath}.${ext}` as PathWithAllowedExt),
-			...extensions.map(
-				(ext) => `${filePath}/index.${ext}` as PathWithAllowedExt,
-			),
-		];
+	if (isAllowedExt(getFileExt(filePath) ?? "")) {
+		return [filePath as PathWithAllowedExt];
 	}
 
-	if (isAllowedExt(fileExt)) {
-		return [filePath] as PathWithAllowedExt[];
-	}
+	return [
+		...extensions.map((ext) => `${filePath}.${ext}` as PathWithAllowedExt),
+		...indexPaths,
+	];
+};
 
-	throw new LiveDemoError("IMPORT_EXTENSION_NOT_SUPPORTED", {
-		importPath: filePath,
-	});
+/**
+ * The error for an import none of whose `getPossiblePaths` exist. `./styles.css`
+ * gets a message about the file type, since "check the path" would mislead.
+ */
+export const createUnresolvedImportError = (tokens: {
+	importPath: string;
+	importer?: string;
+	mdxPath?: string;
+}) => {
+	const { importPath } = tokens;
+	const fileExt = getFileExt(importPath);
+	const isUnsupportedExt =
+		fileExt !== undefined &&
+		!isAllowedExt(fileExt) &&
+		!isDirectoryImport(importPath);
+
+	return new LiveDemoError(
+		isUnsupportedExt ? "IMPORT_EXTENSION_NOT_SUPPORTED" : "IMPORT_NOT_RESOLVED",
+		tokens,
+	);
 };

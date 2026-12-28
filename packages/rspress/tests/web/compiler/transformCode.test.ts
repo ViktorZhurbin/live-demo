@@ -55,6 +55,8 @@ describe("transformCode", () => {
 			["re-export star", `export * from "pkg";`],
 			["re-export default", `export { default } from "pkg";`],
 			["re-export namespace", `export * as ns from "pkg";`],
+			["comment-prefixed", `/* note */ import x from "pkg"; export default x;`],
+			["comment-prefixed bare", `/* note */ import "pkg";`],
 			["indented import", `  import { x } from "pkg";\n  export default x;`],
 			[
 				"multiline import",
@@ -146,6 +148,14 @@ describe("transformCode", () => {
 
 			expect(output).not.toContain(": number");
 			expect(output).toContain("function add(a, b)");
+		});
+
+		it("strips an angle-bracket type assertion from a .ts module", () => {
+			const code = `export const x = <string>JSON.parse("1");`;
+
+			const { code: output } = transformCode(code, "math.ts");
+
+			expect(output).toContain(`x = JSON.parse("1")`);
 		});
 
 		it("strips interfaces and type aliases from a .ts module", () => {

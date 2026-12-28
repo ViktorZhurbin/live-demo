@@ -202,6 +202,20 @@ describe("remarkPlugin", () => {
 			expect(hasAttr(simpleNode, "externalImports")).toBe(false);
 		});
 
+		it("sends the entry directory only when an import comes back into it", () => {
+			const comesBack = parseFixture("climbingBackDemo.mdx");
+			runPlugin(comesBack, {}, mdxPath("climbingBackDemo.mdx"));
+
+			const [comesBackNode] = findLiveDemoNodes(comesBack);
+			expect(getAttr(comesBackNode, "entryDir")).toBe("Button");
+
+			const climbs = parseFixture("climbingDemo.mdx");
+			runPlugin(climbs, {}, mdxPath("climbingDemo.mdx"));
+
+			const [climbsNode] = findLiveDemoNodes(climbs);
+			expect(hasAttr(climbsNode, "entryDir")).toBe(false);
+		});
+
 		it("leaves a `file=` block alone when its meta is missing the bare `live` word", () => {
 			const tree = parseFixture("fileMetaWithoutLive.mdx");
 

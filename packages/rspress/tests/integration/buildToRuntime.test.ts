@@ -53,7 +53,7 @@ const buildDemo = (entryPathUnderValid: string) => {
 		entryPathUnderValid,
 	) as PathWithAllowedExt;
 
-	const { files, externalImports } = collectDemoFiles({
+	const { files, externalImports, entryDir } = collectDemoFiles({
 		absolutePath,
 		moduleCache: new Map(),
 	});
@@ -63,6 +63,7 @@ const buildDemo = (entryPathUnderValid: string) => {
 			entryFileName: path.basename(absolutePath),
 			files,
 			externalImports: [...externalImports],
+			entryDir,
 		},
 	};
 };
@@ -132,6 +133,55 @@ describe("build-time output feeds the runtime bundler", () => {
 
 		expect((component as (props: object) => string)({})).toBe(
 			"<div>EVEN</div>",
+		);
+	});
+
+	it("runs a demo whose imports leave the entry directory and come back", async () => {
+		const { demo } = buildDemo("ClimbingBack/lib/Button/demo.tsx");
+
+		expect(Object.keys(demo.files).sort()).toEqual([
+			"../index.ts",
+			"Button.tsx",
+			"demo.tsx",
+		]);
+
+		const component = await runCode(demo);
+
+		expect((component as (props: object) => string)({})).toBe(
+			"<div><b>BACK</b></div>",
+		);
+	});
+
+	it("runs a demo that imports directories by dots alone", async () => {
+		// `lib.ts` sits next to `lib/`: a directory import must not pick it up.
+		const { demo } = buildDemo("DirectoryImports/lib/demo/App.tsx");
+
+		expect(demo.externalImports).toEqual([]);
+		expect(Object.keys(demo.files).sort()).toEqual([
+			"../index.ts",
+			"App.tsx",
+			"index.ts",
+		]);
+
+		const component = await runCode(demo);
+
+		expect((component as (props: object) => string)({})).toBe(
+			"<div>LIB LIB DEMO DEMO</div>",
+		);
+	});
+
+	it("runs a demo that imports a dotted file name without its extension", async () => {
+		const { demo } = buildDemo("DottedNames/App.tsx");
+
+		expect(Object.keys(demo.files).sort()).toEqual([
+			"App.tsx",
+			"Button.styles.ts",
+		]);
+
+		const component = await runCode(demo);
+
+		expect((component as (props: object) => string)({})).toBe(
+			"<div>STYLED</div>",
 		);
 	});
 });

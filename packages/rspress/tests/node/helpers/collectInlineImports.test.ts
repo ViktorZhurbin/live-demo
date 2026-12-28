@@ -69,4 +69,45 @@ describe("collectInlineImports", () => {
 
 		expect(imports).toEqual(["react"]);
 	});
+
+	it("skips imports whose specifiers are all marked `type`", () => {
+		const imports = collectInlineImports({
+			lang: LiveDemoLanguage.tsx,
+			code: [
+				`import { type Root } from "hast";`,
+				`export { type Node } from "unist";`,
+				`import {} from "empty-import";`,
+				`import D, { type Partial } from "with-default";`,
+				`export { type A, b } from "mixed-reexport";`,
+			].join("\n"),
+		});
+
+		expect(imports).toEqual(["empty-import", "with-default", "mixed-reexport"]);
+	});
+
+	it.each([LiveDemoLanguage.jsx, LiveDemoLanguage.js])(
+		"collects imports from a `%s` block with type annotations",
+		(lang) => {
+			// The runtime strips types whatever the extension, so the block runs.
+			const imports = collectInlineImports({
+				lang,
+				code: [
+					`import clsx from "clsx";`,
+					`const name: string = clsx("a");`,
+					`export default () => <div>{name}</div>;`,
+				].join("\n"),
+			});
+
+			expect(imports).toEqual(["clsx"]);
+		},
+	);
+
+	it("collects imports from a `ts` block with an angle-bracket assertion", () => {
+		const imports = collectInlineImports({
+			lang: LiveDemoLanguage.ts,
+			code: `import clsx from "clsx";\nexport default <string>clsx("a");`,
+		});
+
+		expect(imports).toEqual(["clsx"]);
+	});
 });

@@ -140,7 +140,9 @@ The one contract spanning both phases: **`files` is keyed by each file's path
 relative to the entry file's directory**, posix-style. The build step
 (`collectDemoFiles.ts`) produces those keys; the runtime resolver
 (`moduleRunner.ts`'s `resolveLocalImport`) resolves imports against them. Both
-go through `shared/pathHelpers.ts`. Change one side, change the other, and check
+go through `shared/pathHelpers.ts`. When an import leaves the entry's directory and
+comes back, the runtime also needs that directory's name to find the key: the
+`entryDir` prop (`shared/types.ts`). Change one side, change the other, and check
 `tests/integration/buildToRuntime.test.ts`, the only test that spans the seam.
 Every unit test on either half can pass while a demo renders nothing.
 
@@ -355,8 +357,9 @@ virtual module instead of importing the class.
   The message names the importer and, if different, the MDX page that
   started the scan.
 - **`IMPORT_EXTENSION_NOT_SUPPORTED`** ("isn't a supported file type"): the
-  import's extension isn't `.js(x)`/`.ts(x)` (e.g. a `.css` import). This is
-  thrown before any existence check; same importer/MDX-page context as above.
+  import's extension isn't `.js(x)`/`.ts(x)` (e.g. a `.css` import), and no file
+  exists under that name plus a supported extension either (`./Button.styles`
+  finds `Button.styles.ts`). Same importer/MDX-page context as above.
 - **`UNSUPPORTED_FILE_PREFIX`**: a `file=` value doesn't start with `./`,
   `../`, `/`, or `<root>/`. Thrown by `resolvePrefixedPath` before
   `resolveFileInfo` runs.

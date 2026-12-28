@@ -118,3 +118,19 @@ describe("Preview: thrown values that aren't errors", () => {
 		expect(preview().getByText("boom")).toBeTruthy();
 	});
 });
+
+describe("Preview: demo props", () => {
+	it("resolves imports that come back into the entry directory", async () => {
+		await renderDemo({
+			files: {
+				"demo.tsx": `import { Button } from "..";\nexport const App = () => <Button />;`,
+				"../index.ts": `export { Button } from "./Button/Button";`,
+				"Button.tsx": `export const Button = () => <p>back</p>;`,
+			},
+			entryDir: "Button",
+		});
+		await compile();
+
+		expect(preview().getByText("back")).toBeTruthy();
+	});
+});

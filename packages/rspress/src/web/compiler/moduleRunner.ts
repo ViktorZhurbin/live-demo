@@ -1,6 +1,7 @@
 import getImport from "_live_demo_virtual_modules";
 import { LiveDemoError } from "~shared/errors";
 import {
+	createUnresolvedImportError,
 	getDirName,
 	getPossiblePaths,
 	isRelativeImport,
@@ -18,10 +19,11 @@ export const resolveLocalImport = (
 	files: LiveDemoFiles,
 	fromDir: string,
 	specifier: string,
+	entryDir?: string,
 ): string | undefined => {
-	const filePath = resolveRelativePath(fromDir, specifier);
+	const filePath = resolveRelativePath(fromDir, specifier, entryDir);
 
-	for (const candidate of getPossiblePaths(filePath)) {
+	for (const candidate of getPossiblePaths(filePath, specifier)) {
 		if (Object.hasOwn(files, candidate)) return candidate;
 	}
 
@@ -53,6 +55,7 @@ export const resolveLocalImport = (
 export const createModuleRunner = (
 	files: LiveDemoFiles,
 	transpiled: Map<string, string>,
+	entryDir?: string,
 ) => {
 	const cache = new Map<string, { exports: Record<string, unknown> }>();
 	const externalCache = new Map<string, Record<string, unknown>>();
@@ -71,10 +74,11 @@ export const createModuleRunner = (
 			files,
 			getDirName(importerPath),
 			specifier,
+			entryDir,
 		);
 
 		if (!resolved) {
-			throw new LiveDemoError("IMPORT_NOT_RESOLVED", {
+			throw createUnresolvedImportError({
 				importPath: specifier,
 				importer: importerPath,
 			});

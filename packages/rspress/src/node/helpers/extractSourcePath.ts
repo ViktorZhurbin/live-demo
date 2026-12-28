@@ -10,23 +10,42 @@ import type { Program } from "@oxc-project/types";
 
 /**
  * Covers plain imports and both re-export forms (`export { x } from` and
- * `export * from`) — anything else returns undefined. Type-only statements
- * (`import type`, `export type ... from`) are erased by the runtime compiler
- * (Sucrase), so they're skipped here too; mixed imports (`import { type A, B }`) keep
- * `importKind: "value"` and aren't affected.
+ * `export * from`) — anything else returns undefined. Type-only statements are
+ * erased by the runtime compiler (Sucrase), so they're skipped here too,
+ * whether `type` marks the statement (`import type { A }`) or every specifier
+ * (`import { type A }`). A mixed `import { type A, B }` still counts.
  */
 export const extractSourcePath = (
 	statement: Program["body"][number],
 ): string | undefined => {
 	if (statement.type === "ImportDeclaration") {
-		if (statement.importKind === "type") return undefined;
-		return statement.source.value;
+		const isTypeOnly =
+			statement.importKind === "type" ||
+			isEveryType(
+				statement.specifiers.map(
+					(specifier) =>
+						specifier.type === "ImportSpecifier" &&
+						specifier.importKind === "type",
+				),
+			);
+		return isTypeOnly ? undefined : statement.source.value;
 	} else if (statement.type === "ExportNamedDeclaration" && statement.source) {
-		if (statement.exportKind === "type") return undefined;
-		return statement.source.value;
+		const isTypeOnly =
+			statement.exportKind === "type" ||
+			isEveryType(
+				statement.specifiers.map(
+					(specifier) => specifier.exportKind === "type",
+				),
+			);
+		return isTypeOnly ? undefined : statement.source.value;
 	} else if (statement.type === "ExportAllDeclaration") {
 		if (statement.exportKind === "type") return undefined;
 		return statement.source.value;
 	}
 	return undefined;
 };
+
+/** `import "pkg"` has no specifiers and is a value import, so empty is `false`. */
+function isEveryType(specifiers: boolean[]) {
+	return specifiers.length > 0 && specifiers.every(Boolean);
+}

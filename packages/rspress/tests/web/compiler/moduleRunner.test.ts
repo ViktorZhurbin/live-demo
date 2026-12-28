@@ -47,6 +47,7 @@ describe("resolveLocalImport", () => {
 		const files: LiveDemoFiles = { "App.tsx": "" };
 
 		expect(resolveLocalImport(files, "", "./DoesNotExist")).toBeUndefined();
+		expect(resolveLocalImport(files, "", "./styles.css")).toBeUndefined();
 	});
 });
 

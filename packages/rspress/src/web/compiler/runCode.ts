@@ -1,6 +1,9 @@
 import { loadImports } from "_live_demo_virtual_modules";
-import { LiveDemoError } from "~shared/errors";
-import { getDirName, isRelativeImport } from "~shared/pathHelpers";
+import {
+	createUnresolvedImportError,
+	getDirName,
+	isRelativeImport,
+} from "~shared/pathHelpers";
 import type { CodeRunnerProps } from "~web/ui/CodeRunner/CodeRunner";
 
 import { ensureCompilerLoaded } from "./loadCompiler";
@@ -11,7 +14,8 @@ import {
 } from "./moduleRunner";
 import { transformCode } from "./transformCode";
 
-type RunCode = Pick<CodeRunnerProps, "files" | "entryFileName">;
+type RunCode = Pick<CodeRunnerProps, "files" | "entryFileName"> &
+	Partial<Pick<CodeRunnerProps, "entryDir">>;
 
 /**
  * Compile and run a demo's `files`, returning its exported component.
@@ -27,7 +31,7 @@ type RunCode = Pick<CodeRunnerProps, "files" | "entryFileName">;
  * here: `moduleRunner`'s `wrapExternal` throws `UNDEFINED_NAMED_IMPORT` at
  * the point the demo actually reads the missing property (see its docblock).
  */
-export const runCode = async ({ files, entryFileName }: RunCode) => {
+export const runCode = async ({ files, entryFileName, entryDir }: RunCode) => {
 	// Pulls Sucrase in (once) before anything below reads it; a load failure
 	// throws here and lands in CodeRunner's catch → overlay.
 	await ensureCompilerLoaded();
@@ -53,7 +57,7 @@ export const runCode = async ({ files, entryFileName }: RunCode) => {
 				continue;
 			}
 
-			const resolved = resolveLocalImport(files, fromDir, specifier);
+			const resolved = resolveLocalImport(files, fromDir, specifier, entryDir);
 
 			// An unresolvable relative import fails fast here rather than at
 			// evaluation, so a demo edited to import a nonexistent local file
@@ -61,7 +65,7 @@ export const runCode = async ({ files, entryFileName }: RunCode) => {
 			// externals. `moduleRunner`'s own `require` throws the same error
 			// if it's ever reached another way.
 			if (!resolved) {
-				throw new LiveDemoError("IMPORT_NOT_RESOLVED", {
+				throw createUnresolvedImportError({
 					importPath: specifier,
 					importer: filePath,
 				});
@@ -76,7 +80,7 @@ export const runCode = async ({ files, entryFileName }: RunCode) => {
 
 	await loadImports([...externalImports]);
 
-	const runner = createModuleRunner(files, transpiled);
+	const runner = createModuleRunner(files, transpiled, entryDir);
 	const { exports } = runner.evaluate(entryFileName);
 
 	return getEntryResult(exports, entryFileName);

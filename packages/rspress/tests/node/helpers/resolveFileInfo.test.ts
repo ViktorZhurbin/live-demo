@@ -78,9 +78,7 @@ describe("resolveFileInfo", () => {
 	});
 
 	it("should throw error for file with unsupported extension", () => {
-		// This would throw an error from getPossiblePaths before fs.existsSync
-		// Pins the *specifier* in the message — the pre-split code leaked the
-		// joined absolute path here.
+		// Pins the *specifier* in the message, not the joined absolute path.
 		expect(() =>
 			resolveFileInfo({
 				dirname: path.join(FIXTURES_DIR, "valid"),
