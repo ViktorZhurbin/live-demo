@@ -18,7 +18,7 @@ type ResolvePrefixedPath = {
 	docDirname: string;
 	/** Resolved doc root (mirrors `config.root`) — base for the `/`-prefixed form. */
 	docRoot: string;
-	importer?: string;
+	importer: string;
 	mdxPath?: string;
 };
 

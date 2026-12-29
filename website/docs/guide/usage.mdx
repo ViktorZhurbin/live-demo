@@ -93,12 +93,11 @@ form and isn't coming to `file=` (see the note above).
 
 ## Imports
 
-`react` is available in every demo without being listed anywhere. So is
-`Button` from `@live-demo/rspress/web` — the plugin is already a dependency of
-any site using it. The demo above uses both.
+`react` is available in every demo without being listed anywhere.
 
-Beyond those, a demo can import any package your docs site depends on, inline
-and external alike. Below, [`qrcode.react`](https://www.npmjs.com/package/qrcode.react)
+Beyond that, a demo can import any package your docs site depends on, inline
+and external alike. That includes `Button` from `@live-demo/rspress/web`, which
+the demo above uses: the plugin is already a dependency of your site. Below, [`qrcode.react`](https://www.npmjs.com/package/qrcode.react)
 renders a real, scannable QR code — edit the text and the code changes with it,
 which is only possible if the import actually resolved:
 

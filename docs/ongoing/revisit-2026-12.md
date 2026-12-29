@@ -141,7 +141,7 @@ reason needs a measurement (ADR 0004).
 **Done when:** `AUDIT.md` covers every directory in `src/`, and the user has
 marked which findings to fix.
 
-### [ ] 6. Fixes
+### [x] 6. Fixes
 
 One session per theme. Phase 5 adds its themes to this list.
 
@@ -153,15 +153,8 @@ One session per theme. Phase 5 adds its themes to this list.
       Added the DOM test environment (D1): `tests/web/ui/`.
 - [x] Theme C, import resolution: F15, F16, F17, F20, F21.
 - [x] F26, found during theme C: imports that leave the entry directory and come back.
-- [ ] Theme D, docs and consistency: F24, F25. Inline the `@tabler/icons-react` icons
+- [x] Theme D, docs and consistency: F24, F25. Inlined the `@tabler/icons-react` icons
       and `clsx`.
-
-Tests. Write the failing test first, and check that it fails for the reason in the
-finding.
-
-- **Theme D** needs no new tests, apart from a case in `parseCodeMeta.test.ts` if the
-  parser changes. The icons and `clsx` are visual: run e2e and ask the user to look
-  at the toolbar.
 
 **Done when:** `AUDIT.md` is empty and deleted.
 
@@ -192,13 +185,13 @@ finding.
 
 ## Handoff
 
-- Phase 5: findings are in `packages/rspress/AUDIT.md`. Each entry has
-  the agreed fix. Theme D is next.
+- Phase 6 is done and `AUDIT.md` is deleted. Phase 7 is next. Before the release, the
+  user looks at the toolbar icons, which are now local SVGs (`src/web/ui/icons.tsx`).
 - Theme A added `pnpm test:site`: two real `rspress build` runs with the persistent
   cache on, about 6 seconds. `verify` and CI run it. The same two builds passed by
   hand on `@rspress/core` 2.0.0.
 - Version numbers in this file are from npm on 2026-12-26.
-- After theme C, `pnpm check:all` passes on Node 24.24.0: 353 unit tests and 26
+- After theme D, all checks pass on Node 24.24.0: 354 unit tests and 26
   e2e tests.
 - jsdom needs Node 24.15 or later. If the shell has an older default, run commands
   with `fnm exec --using=24.24.0 pnpm ...`.

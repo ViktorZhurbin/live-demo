@@ -1,7 +1,7 @@
-import { IconTextWrap, IconTextWrapDisabled } from "@tabler/icons-react";
 import { useLocalStorageWrapCode } from "~web/hooks/useLocalStorage";
 
 import { Button } from "../Button/Button";
+import { IconTextWrap, IconTextWrapDisabled } from "../icons";
 
 export const ButtonWrapCode = () => {
 	const [wrapped, setWrapped] = useLocalStorageWrapCode();

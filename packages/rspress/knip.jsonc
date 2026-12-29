@@ -8,4 +8,6 @@
 		"~web/*": ["./src/web/*"],
 	},
 	"ignoreBinaries": ["tsc"],
+	// Imported only by the demos in `tests/`, which `project` leaves out.
+	"ignoreDependencies": ["clsx"],
 }

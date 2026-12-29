@@ -24,8 +24,9 @@ type RunCode = Pick<CodeRunnerProps, "files" | "entryFileName"> &
  * to CommonJS (`transformCode`) exactly once. `getImport`
  * (`_live_demo_virtual_modules`) is synchronous by design, so every external
  * the walk turns up is awaited via `loadImports` *before* `moduleRunner`
- * evaluates anything — this is what makes an author's freshly-edited import
- * of a package the build step never saw still work.
+ * evaluates anything. That covers an import typed into the editor only if some
+ * demo on the site imported the package at build time. Any other package throws
+ * `EXTERNAL_IMPORT_NOT_FOUND`.
  *
  * A named import the resolved package doesn't export is no longer checked
  * here: `moduleRunner`'s `wrapExternal` throws `UNDEFINED_NAMED_IMPORT` at

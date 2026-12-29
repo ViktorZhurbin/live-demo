@@ -19,8 +19,8 @@ export type LiveDemoPropsFromPlugin = {
 	 * A prefetch hint, not a contract: the runtime uses it to start loading
 	 * the demo's externals at mount, in parallel with the compiler, instead of
 	 * discovering them only after bundling (see `CodeRunner`). `runCode`
-	 * still resolves whatever the bundle actually imports, so an edit that adds
-	 * an import is handled without this list.
+	 * still loads whatever the code actually imports, so an edit can add any
+	 * package that some demo on the site imported at build time.
 	 *
 	 * Omitted entirely when a demo imports nothing external, inline or not —
 	 * an empty array would be one more JSON attribute in the page's HTML for

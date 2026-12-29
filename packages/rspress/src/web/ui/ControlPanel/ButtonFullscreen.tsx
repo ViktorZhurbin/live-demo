@@ -1,7 +1,7 @@
-import { IconMaximize, IconMinimize } from "@tabler/icons-react";
 import { useLiveDemoContext } from "~web/context/LiveDemoProvider";
 
 import { Button } from "../Button/Button";
+import { IconMaximize, IconMinimize } from "../icons";
 
 import styles from "../Button/Button.module.css";
 

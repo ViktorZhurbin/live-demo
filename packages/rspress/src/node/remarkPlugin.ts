@@ -154,7 +154,7 @@ export const remarkPlugin: Plugin<[RemarkPluginProps], Root> = ({
 				files[entryFile.fileName] = entryContent;
 			}
 
-			const baseProps: LiveDemoPropsFromPlugin = {
+			replaceWithDemo(node, {
 				entryFileName: entryFile.fileName,
 				files,
 				// Omitted when empty rather than sent as `[]` — see
@@ -163,16 +163,7 @@ export const remarkPlugin: Plugin<[RemarkPluginProps], Root> = ({
 					externalImports: [...externalImports],
 				}),
 				...(entryDir && { entryDir }),
-			};
-
-			const props = getPropsWithOptions(baseProps, options);
-
-			Object.assign(node, {
-				type: "mdxJsxFlowElement",
-				name: LIVE_DEMO_NAME,
-				attributes: getJsxAttributesFromProps(props),
 			});
-			transformed = true;
 		}
 
 		// No file collection here, unlike the external transform: an inline
@@ -197,15 +188,21 @@ export const remarkPlugin: Plugin<[RemarkPluginProps], Root> = ({
 				lang: node.lang,
 			});
 
-			const baseProps: LiveDemoPropsFromPlugin = {
+			replaceWithDemo(node, {
 				entryFileName,
 				files: { [entryFileName]: node.value },
 				// Omitted when empty rather than sent as `[]` — see
 				// `LiveDemoPropsFromPlugin`.
 				...(externalImports.length > 0 && { externalImports }),
-			};
+			});
+		}
 
-			const props = getPropsWithOptions(baseProps, options);
+		/** Turn `node` into the `<LiveDemo>` element, in place. */
+		function replaceWithDemo(
+			node: Code | MdxJsxFlowElement,
+			baseProps: LiveDemoPropsFromPlugin,
+		) {
+			const props = options ? { ...baseProps, options } : baseProps;
 
 			Object.assign(node, {
 				type: "mdxJsxFlowElement",
@@ -222,13 +219,6 @@ export const remarkPlugin: Plugin<[RemarkPluginProps], Root> = ({
 		}
 	};
 };
-
-function getPropsWithOptions(
-	props: LiveDemoPropsFromPlugin,
-	options?: LiveDemoPluginOptions["ui"],
-) {
-	return options ? { ...props, options } : props;
-}
 
 /**
  * {files: {...}, entryFileName: "App.tsx"}

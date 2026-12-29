@@ -74,8 +74,8 @@ export const toPayload = (err: unknown): LiveDemoErrorPayload => {
 	}
 
 	return {
+		...errorMessages.UNEXPECTED(undefined),
 		code: "UNEXPECTED",
-		title: "Unexpected error",
 		message: err instanceof Error ? err.message : String(err),
 	};
 };

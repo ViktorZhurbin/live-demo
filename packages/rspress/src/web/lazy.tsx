@@ -13,8 +13,8 @@ import type { LiveDemoWidgetProps } from "./types";
  * scope-hoisted into a chunk shared by every page, dragging in CodeMirror
  * and the virtual-modules bundle even on pages with no demo. The code-splitting
  * comes from this file's own `lazy()` + `import()` of `LiveDemoRoot` below,
- * combined with `static/LiveDemo.tsx` — the only consumer of this module —
- * being imported only into pages that actually contain a demo.
+ * combined with `static/LiveDemo.tsx` being imported only into pages that
+ * actually contain a demo.
  */
 
 const LiveDemoRoot = lazy(() =>

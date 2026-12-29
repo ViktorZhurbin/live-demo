@@ -1,5 +1,3 @@
-import clsx from "clsx";
-
 import styles from "./Button.module.css";
 
 type ButtonProps = React.DetailedHTMLProps<
@@ -8,7 +6,7 @@ type ButtonProps = React.DetailedHTMLProps<
 >;
 
 export const Button = ({ children, className, ...restProps }: ButtonProps) => {
-	const classes = clsx(className, styles.button);
+	const classes = [className, styles.button].filter(Boolean).join(" ");
 
 	return (
 		<button className={classes} {...restProps}>

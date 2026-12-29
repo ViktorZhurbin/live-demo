@@ -29,6 +29,11 @@ Maintaining this file:
 - `EditorOptions` is exported from `@live-demo/rspress`, next to
   `FileTabsOptions` and `ResizablePanelsOptions`.
 
+### Changed
+
+- The plugin no longer depends on `@tabler/icons-react` and `clsx`, which makes
+  its install about 77 MB smaller.
+
 ### Fixed
 
 - Pages with a custom heading ID (`# Title {#id}`), with `<` or `{` in the
@@ -65,6 +70,7 @@ Maintaining this file:
 - A package imported only as `import { type A }` is no longer downloaded with the demo.
 - Type annotations in a `jsx live` or `js live` block, or a comment before an import
   on the same line, no longer cause "Can't resolve" for a package the demo imports.
+- A `file=` path can contain `=`: `file="./a=b.tsx"`.
 
 ## [3.0.2] - 2026-08-09
 

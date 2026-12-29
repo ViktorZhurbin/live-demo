@@ -1,19 +1,12 @@
 /**
  * Parses a fenced code block's `meta` string for the two tokens this plugin
- * cares about: the bare `live` flag and a `file="..."` entry. Extracts the
- * same tokens, quote-stripping included, as @rspress/core's own
- * `remarkFileCodeBlock` (`dist/node/mdx/remarkPlugins/fileCodeBlock.js`'s
- * `parseFileFromMeta`), including its first-`file=`-wins tie-break — but not a
- * byte-for-byte reimplementation of its tokenizer.
+ * cares about: the bare `live` flag and a `file="..."` entry. Must name the same
+ * file as @rspress/core's `getCodeBlockMetaValue`, so it also takes the first
+ * `file=` and keeps a `=` inside the value.
  *
- * The one deliberate divergence is `tokenize` below: core splits on a literal
- * `' '`, this respects quotes. Core's way both mis-reads a tab-separated meta
- * and, worse, reads a bare word inside someone else's quoted value (`title="A
- * live demo"`) as a token of its own — which here would silently turn a plain
- * code block into a demo. Where that divergence can change which *file* is
- * read, it can only cost core a path it then fails loudly on; matching its
- * prefix rules, the part a disagreement would silently mis-resolve, is handled
- * in `resolvePrefixedPath`.
+ * Quotes are respected, so a bare word inside someone else's value (`title="A
+ * live demo"`) doesn't turn a plain code block into a demo. Older cores in the
+ * peer range split on spaces instead. There, a path with a space fails loudly.
  *
  * `playground` is accepted as an alias for `live`, so a site migrating off
  * `@rspress/plugin-playground` can swap the plugin registration without
@@ -27,15 +20,19 @@ type CodeMeta = {
 	file?: string;
 };
 
+const FILE_KEY = "file=";
+
 export const parseCodeMeta = (meta: string | null | undefined): CodeMeta => {
 	const tokens = tokenize(meta);
 
 	let file: string | undefined;
 	for (const token of tokens) {
-		const [key, value = ""] = token.split("=");
+		if (!token.startsWith(FILE_KEY)) continue;
+
+		const value = token.slice(FILE_KEY.length);
 		// First one wins, matching core — a second `file=` is nonsense input,
 		// but the two halves disagreeing on which file it names isn't.
-		if (key === "file" && value.length > 0) {
+		if (value) {
 			file = value.replace(/["'`]/g, "");
 			break;
 		}
@@ -54,11 +51,10 @@ export const parseCodeMeta = (meta: string | null | undefined): CodeMeta => {
  * them still being there to tell `live` from `title="a live demo"`.
  *
  * An unbalanced quote (`title=Bob's demo live`) swallows the rest of the meta
- * into one token, so a trailing `live` stops matching. Left alone: core only
- * reads `file=`, and its own space-splitting mangles an unbalanced quote there
- * too — either way the failure is a demo that doesn't render, never one that
- * renders from the wrong file. A properly quoted `title="Bob's demo"` is
- * unaffected, since the apostrophe sits inside an already-open quote.
+ * into one token, so a trailing `live` stops matching. Left alone: the failure
+ * is a demo that doesn't render, never one that renders from the wrong file. A
+ * properly quoted `title="Bob's demo"` is unaffected, since the apostrophe sits
+ * inside an already-open quote.
  */
 function tokenize(meta: string | null | undefined): string[] {
 	const tokens: string[] = [];

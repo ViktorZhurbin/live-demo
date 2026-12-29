@@ -1,10 +1,11 @@
-import { IconBrandVscode, IconCode, IconEye } from "@tabler/icons-react";
 import { PanelsView } from "~web/constants/settings";
+
+import { IconBrandVscode, IconCode, IconEye } from "../icons";
 
 export const getPanelViewsValues = (showIcons?: boolean) => [
 	{
 		value: PanelsView.Split,
-		label: showIcons ? <IconBrandVscode stroke={1.5} /> : PanelsView.Split,
+		label: showIcons ? <IconBrandVscode /> : PanelsView.Split,
 	},
 	{
 		value: PanelsView.Preview,

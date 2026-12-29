@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-// Regression test for the bug documented in packages/rspress/AUDIT.md:
+// Regression test for a layout flash on mount:
 // `ResizablePanels`' `Group` and `ControlPanel`'s toggle group both used to
 // always mount narrow (`useElementSize` starts every ref at `width: 0`), so
 // at a wide viewport they rendered stacked/icon-only for one frame before
 // `ResizeObserver` corrected them.
 //
-// Three traps from the audit's recipe, still true here:
+// Three traps to keep in mind when editing this test:
 // - `MutationObserver` must watch `childList`, not `attributes`: the wrong
 //   `flex-direction`/`data-icon-buttons` is present the instant its element
 //   is inserted, so an `attributes` observer sees no record for it.

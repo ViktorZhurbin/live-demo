@@ -8,8 +8,8 @@ import { Wrapper } from "~web/ui/Wrapper/Wrapper";
 /**
  * Root of the tree rendered for one demo instance: sets up `LiveDemoProvider`
  * (the shared files/activeFile state) and renders the control panel above the
- * resizable editor/preview split beneath it. This is what `static/LiveDemo.tsx`
- * renders per `<LiveDemo />` in an MDX file.
+ * resizable editor/preview split beneath it. `LiveDemoLazy` (`web/lazy.tsx`)
+ * loads and renders it once the demo nears the viewport.
  */
 export const LiveDemoRoot = (props: LiveDemoRootProps) => {
 	return (

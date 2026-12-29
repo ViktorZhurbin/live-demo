@@ -1,5 +1,4 @@
 import { useElementSize, useMounted } from "@mantine/hooks";
-import clsx from "clsx";
 import { useEffect } from "react";
 import {
 	Group,
@@ -115,9 +114,9 @@ export const ResizablePanels = () => {
 	const width = wrapperSize.width > 0 ? wrapperSize.width : (initialWidth ?? 0);
 	const isVertical = width < VERTICAL_THRESHOLD;
 
-	const wrapperClass = clsx(styles.wrapper, {
-		[styles.vertical]: isVertical,
-	});
+	const wrapperClass = isVertical
+		? `${styles.wrapper} ${styles.vertical}`
+		: styles.wrapper;
 
 	// These `id`s double as the e2e locators: react-resizable-panels assigns a
 	// Panel's `id` to its rendered `data-testid` too (documented behavior), and
@@ -158,9 +157,9 @@ export const ResizablePanels = () => {
 	// Everything stays mounted when a panel is collapsed, so the separator has
 	// to be hidden explicitly — it puts `className` on its own element (unlike
 	// `Panel`) and only forces `flex-grow`/`flex-shrink`, so CSS works here.
-	const separatorClasses = clsx(styles.resizeHandle, {
-		[styles.hiddenSeparator]: !isSplitView,
-	});
+	const separatorClasses = isSplitView
+		? styles.resizeHandle
+		: `${styles.resizeHandle} ${styles.hiddenSeparator}`;
 
 	return (
 		<div className={wrapperClass} ref={wrapperSize.ref}>

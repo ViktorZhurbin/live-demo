@@ -3,12 +3,15 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolvePrefixedPath } from "~node/helpers/resolvePrefixedPath";
 
+const IMPORTER = "/docs/guide/page.mdx";
+
 describe("resolvePrefixedPath", () => {
 	it("resolves a `./` reference against the MDX file's own directory", () => {
 		const result = resolvePrefixedPath({
 			filePath: "./Button.tsx",
 			docDirname: "/docs/guide",
 			docRoot: "/docs",
+			importer: IMPORTER,
 		});
 
 		expect(result).toEqual({
@@ -22,6 +25,7 @@ describe("resolvePrefixedPath", () => {
 			filePath: "../snippets/Button.tsx",
 			docDirname: "/docs/guide",
 			docRoot: "/docs",
+			importer: IMPORTER,
 		});
 
 		expect(result).toEqual({
@@ -35,6 +39,7 @@ describe("resolvePrefixedPath", () => {
 			filePath: "/snippets/Button.tsx",
 			docDirname: "/docs/guide",
 			docRoot: "/docs",
+			importer: IMPORTER,
 		});
 
 		expect(result).toEqual({
@@ -48,6 +53,7 @@ describe("resolvePrefixedPath", () => {
 			filePath: "<root>/website/docs/snippets/Button.tsx",
 			docDirname: "/docs/guide",
 			docRoot: "/docs",
+			importer: IMPORTER,
 		});
 
 		expect(result).toEqual({
@@ -68,6 +74,7 @@ describe("resolvePrefixedPath", () => {
 			filePath: `<root>/${relativeToCwd}`,
 			docDirname: "/irrelevant",
 			docRoot: "/irrelevant",
+			importer: IMPORTER,
 		});
 
 		expect(path.join(result.dirname, result.importPath)).toBe(
@@ -81,6 +88,7 @@ describe("resolvePrefixedPath", () => {
 				filePath: "Button.tsx",
 				docDirname: "/docs/guide",
 				docRoot: "/docs",
+				importer: IMPORTER,
 			}),
 		).toThrow(/must start with .*\.\/.*\.\.\/.*\/.*<root>\//);
 	});

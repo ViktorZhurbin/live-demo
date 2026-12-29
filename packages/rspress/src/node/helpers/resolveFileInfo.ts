@@ -24,7 +24,7 @@ type ResolveFileInfo = {
 	importPath: string;
 	dirname: string;
 	/** The file whose import statement (or `file=`/`<code src>` reference) names `importPath`. */
-	importer?: string;
+	importer: string;
 	/** The MDX page that started the scan, if different from `importer`. */
 	mdxPath?: string;
 };

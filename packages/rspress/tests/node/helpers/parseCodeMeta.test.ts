@@ -69,7 +69,12 @@ describe("parseCodeMeta", () => {
 		);
 	});
 
-	// @rspress/core's own parseFileFromMeta returns on its first match. Both
+	it("keeps a `=` that is part of the file= value", () => {
+		expect(parseCodeMeta('file="./a=b.tsx" live').file).toBe("./a=b.tsx");
+		expect(parseCodeMeta("file=./a=b.tsx live").file).toBe("./a=b.tsx");
+	});
+
+	// @rspress/core's own getCodeBlockMetaValue returns on its first match. Both
 	// halves have to name the same file or the page renders one file's source
 	// against another file's module graph.
 	it("takes the first file= when there are several, matching core", () => {

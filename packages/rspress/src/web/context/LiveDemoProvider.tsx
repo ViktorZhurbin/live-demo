@@ -14,12 +14,10 @@ import { parseProps } from "./parseProps";
 
 type LiveDemoContextValue = {
 	files: LiveDemoFiles;
-	setFiles: React.Dispatch<React.SetStateAction<LiveDemoFiles>>;
+	updateFiles: (update: LiveDemoFiles) => void;
 
 	activeFile: string;
 	setActiveFile: React.Dispatch<React.SetStateAction<string>>;
-
-	updateFiles: (update: LiveDemoFiles) => void;
 
 	isDark: boolean;
 	fullscreen: ReturnType<typeof useFullscreenElement>;
@@ -84,7 +82,6 @@ function LiveDemoProvider({
 		<LiveDemoContext
 			value={{
 				files,
-				setFiles,
 				updateFiles,
 
 				activeFile,

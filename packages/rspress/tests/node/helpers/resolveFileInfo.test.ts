@@ -5,11 +5,14 @@ import { resolveFileInfo } from "~node/helpers/resolveFileInfo";
 
 const FIXTURES_DIR = path.join(__dirname, "../../fixtures");
 
+const IMPORTER = "/abs/Demo.tsx";
+
 describe("resolveFileInfo", () => {
 	it("should resolve file with explicit extension", () => {
 		const result = resolveFileInfo({
 			dirname: path.join(FIXTURES_DIR, "valid"),
 			importPath: "./SimpleComponent.tsx",
+			importer: IMPORTER,
 		});
 
 		expect(result.fileName).toBe("SimpleComponent.tsx");
@@ -21,6 +24,7 @@ describe("resolveFileInfo", () => {
 		const result = resolveFileInfo({
 			dirname: path.join(FIXTURES_DIR, "valid"),
 			importPath: "./SimpleComponent",
+			importer: IMPORTER,
 		});
 
 		expect(result.fileName).toBe("SimpleComponent.tsx");
@@ -31,6 +35,7 @@ describe("resolveFileInfo", () => {
 		const result = resolveFileInfo({
 			dirname: path.join(FIXTURES_DIR, "valid/MultiFile"),
 			importPath: "./Button",
+			importer: IMPORTER,
 		});
 
 		expect(result.fileName).toBe("Button.tsx");
@@ -41,6 +46,7 @@ describe("resolveFileInfo", () => {
 		const result = resolveFileInfo({
 			dirname: path.join(FIXTURES_DIR, "valid/MultiFile"),
 			importPath: "../SimpleComponent",
+			importer: IMPORTER,
 		});
 
 		expect(result.fileName).toBe("SimpleComponent.tsx");
@@ -52,6 +58,7 @@ describe("resolveFileInfo", () => {
 			resolveFileInfo({
 				dirname: path.join(FIXTURES_DIR, "valid"),
 				importPath: "./DoesNotExist",
+				importer: IMPORTER,
 			}),
 		).toThrow("Couldn't resolve `./DoesNotExist`");
 
@@ -60,6 +67,7 @@ describe("resolveFileInfo", () => {
 			resolveFileInfo({
 				dirname: path.join(FIXTURES_DIR, "valid"),
 				importPath: "./DoesNotExist",
+				importer: IMPORTER,
 			}),
 		).not.toThrow("Only .js(x) and .ts(x) files are supported");
 	});
@@ -83,13 +91,15 @@ describe("resolveFileInfo", () => {
 			resolveFileInfo({
 				dirname: path.join(FIXTURES_DIR, "valid"),
 				importPath: "./file.py",
+				importer: IMPORTER,
 			}),
-		).toThrow("`./file.py` isn't a supported file type");
+		).toThrow("`./file.py` from `/abs/Demo.tsx` isn't a supported file type");
 
 		expect(() =>
 			resolveFileInfo({
 				dirname: path.join(FIXTURES_DIR, "valid"),
 				importPath: "./file.py",
+				importer: IMPORTER,
 			}),
 		).toThrow("Only .js(x) and .ts(x) files are supported");
 	});
@@ -98,6 +108,7 @@ describe("resolveFileInfo", () => {
 		const result = resolveFileInfo({
 			dirname: path.join(FIXTURES_DIR, "valid/IndexDir"),
 			importPath: "./Widget",
+			importer: IMPORTER,
 		});
 
 		expect(result.fileName).toBe("index.tsx");
@@ -109,6 +120,7 @@ describe("resolveFileInfo", () => {
 		const result = resolveFileInfo({
 			dirname: path.join(FIXTURES_DIR, "valid"),
 			importPath: "./dotted.dir/Nested",
+			importer: IMPORTER,
 		});
 
 		expect(result.fileName).toBe("Nested.tsx");
@@ -119,6 +131,7 @@ describe("resolveFileInfo", () => {
 		const result = resolveFileInfo({
 			dirname: path.join(FIXTURES_DIR, "valid/dotted.dir"),
 			importPath: "../SimpleComponent",
+			importer: IMPORTER,
 		});
 
 		expect(result.fileName).toBe("SimpleComponent.tsx");
@@ -129,14 +142,22 @@ describe("resolveFileInfo", () => {
 		// (tsx, ts, jsx, js) is what decides it — pinned here against real
 		// competing files rather than assumed.
 		const dirname = path.join(FIXTURES_DIR, "valid/Precedence");
-		const result = resolveFileInfo({ dirname, importPath: "./Ambiguous" });
+		const result = resolveFileInfo({
+			dirname,
+			importPath: "./Ambiguous",
+			importer: IMPORTER,
+		});
 
 		expect(result.fileName).toBe("Ambiguous.tsx");
 	});
 
 	it("resolves a file over a directory index of the same name", () => {
 		const dirname = path.join(FIXTURES_DIR, "valid/Precedence");
-		const result = resolveFileInfo({ dirname, importPath: "./Shadowed" });
+		const result = resolveFileInfo({
+			dirname,
+			importPath: "./Shadowed",
+			importer: IMPORTER,
+		});
 
 		expect(result.absolutePath).toContain("Precedence/Shadowed.tsx");
 	});
