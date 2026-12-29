@@ -6,14 +6,14 @@ First, update and tidy up `CHANGELOG.md`.
 # Run all checks
 pnpm verify
 
-# Bumps "version" in package.json, commits ("v3.1.0"), and tags the commit
-# to match. Run from packages/rspress/ (or add --filter @live-demo/rspress
-# from the repo root).
+# Bumps "version" in package.json, commits ("3.1.0"), and tags the commit
+# ("v3.1.0"). Run it from packages/rspress/: with --filter, pnpm skips the
+# commit and the tag.
 #
 # Other bump types: major | minor | patch | premajor | preminor | prepatch |
 # prerelease. You can also pass an explicit version instead, e.g.
 # `pnpm version 3.1.0`.
-pnpm --filter '@live-demo/rspress' version minor
+(cd packages/rspress && pnpm version minor)
 
 # Builds the package and publishes it to npm. Needs an interactive terminal —
 # the registry requires an OTP and pnpm can't prompt for one non-interactively.
