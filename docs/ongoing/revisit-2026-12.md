@@ -72,7 +72,7 @@ Run `pnpm verify` after each group, so that a failure points to one group.
 - [x] `oxlint`, `oxfmt`. Keep formatting-only changes in their own commit.
 - [x] `three` and the `@react-three/*` packages (website only).
 
-**Done when:** `pnpm check:all` passes, and `pnpm outdated -r` lists only
+**Done when:** `pnpm verify` passes, and `pnpm outdated -r` lists only
 packages with a reason recorded in Handoff.
 
 ### [x] 3. Docs

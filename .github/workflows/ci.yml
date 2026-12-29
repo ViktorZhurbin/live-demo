@@ -9,8 +9,6 @@ on:
       - ".vscode/**"
       - ".claude/**"
       - ".husky/**"
-      - ".oxfmtrc.json"
-      - ".oxlintrc.json"
   pull_request:
     branches: [main]
     paths-ignore: *ignored-paths
@@ -37,24 +35,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Build before typecheck: static/LiveDemo.tsx imports the package's own
-      # public API by its published specifier, which resolves through the
-      # exports map to dist — building first keeps that check honest instead
-      # of aliasing it back to src.
-      - name: Build
-        run: pnpm build:lib
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Test
-        run: pnpm test
+      - name: Verify (fast)
+        run: pnpm verify:fast
 
       - name: Site build test
         run: pnpm test:site
-
-      - name: Knip
-        run: pnpm knip
 
       - name: Build website
         run: pnpm --filter website build

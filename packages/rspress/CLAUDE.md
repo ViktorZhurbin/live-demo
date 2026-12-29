@@ -189,8 +189,9 @@ a third-party library's full prop surface.
 package's own public API by its published specifier (`@live-demo/rspress/web`),
 which resolves through `package.json`'s `exports` map to `dist/`. If `dist`
 doesn't exist yet, that import fails typecheck with a "Cannot find module"
-error (it doesn't fail quietly). CI (`.github/workflows/ci.yml`) runs
-`build:lib` before `typecheck` for this reason, and `pnpm verify` (root `package.json` script) mirrors that order. Keep both in sync if either changes.
+error (it doesn't fail quietly). The root `verify:fast` script runs
+`build:lib` before `typecheck` for this reason. `pre-push`, CI and
+`pnpm verify` all call that script.
 
 ## Conventions
 

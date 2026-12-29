@@ -1,1 +1,2 @@
-pnpm run check
+# Reports only. On failure, run `pnpm fix` and re-stage.
+pnpm check

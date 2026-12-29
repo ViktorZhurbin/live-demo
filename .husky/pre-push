@@ -1,2 +1,3 @@
-# The website build and e2e run only in CI, where they gate the deploy.
-pnpm build:lib && pnpm typecheck && pnpm test && pnpm knip
+# The slow steps (site build test, website build, e2e) run in CI, where they
+# gate the deploy.
+pnpm verify:fast

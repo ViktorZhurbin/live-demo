@@ -79,7 +79,7 @@ the identical active pill because both were the shared `Button`.
 
 ## Verification
 
-`pnpm check:all` catches none of this — nothing in the suite asserts on a
+`pnpm verify` catches none of this — nothing in the suite asserts on a
 color, a radius, or a background. A light-mode screenshot with all three
 view-selector segments visible is the check that matters: light is where
 the segment borders (`--rp-c-divider-light`) sit closest to the toolbar

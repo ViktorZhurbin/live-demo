@@ -81,9 +81,10 @@ next to the code, or in the relevant package's own CLAUDE.md.
 
 ```sh
 # From the repo root:
-pnpm run check # lint+format
-pnpm run verify # build + typecheck + unit tests + knip + e2e tests
-pnpm check:all # check && verify
+pnpm fix # format + lint, writes fixes
+pnpm check # format + lint, reports only (pre-commit)
+pnpm verify:fast # check + build:lib + typecheck + unit tests + knip (pre-push, CI)
+pnpm verify # verify:fast + site build test + website build + e2e
 ```
 
 ### Special notes
