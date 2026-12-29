@@ -160,10 +160,9 @@ One session per theme. Phase 5 adds its themes to this list.
 
 ### [ ] 7. Release
 
-- [ ] Measure payload again (`docs/measuring-payload.md`) if the README figures
-      changed or a new claim is added. The current figures are for
-      `@rspress/core@2.0.18`.
-- [ ] Test the packed tarball on `@rspress/core` 2.0.0, the lowest version in the
+- [x] Measure payload again on `@rspress/core@2.2.1`:
+      `docs/explorations/asset-size-5-comparison.md`.
+- [x] Test the packed tarball on `@rspress/core` 2.0.0, the lowest version in the
       peer range. CI tests only the installed version. Repeat the two cached builds
       from `packages/rspress/tests/site/`, then mount a demo and edit its MDX in dev.
 - [ ] Follow `packages/rspress/RELEASING.md`. The user runs the publish step.

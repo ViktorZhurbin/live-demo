@@ -54,9 +54,8 @@ This plugin is based off of [@rspress/plugin-playground](https://rspress.rs/plug
   siblings, and each one gets its own editor tab. `@rspress/plugin-playground`
   compiles a demo as a single standalone file.
 - **Smaller runtime** (see "Payload" below)
-- **Nothing loads until it's needed.** A page with no demo gets no plugin
-  bytes; a page with one loads the editor and compiler when the demo nears the
-  viewport, and pulls only that demo's own dependencies.
+- **Nothing loads until it's needed.** The editor and compiler load when a demo
+  nears the viewport, and a demo pulls only its own dependencies.
 
 Migrating: `playground` is accepted as an alias for `live`, so existing
 fences keep working unchanged — swapping the plugin registration is the whole
@@ -66,24 +65,23 @@ same fence keyword.
 ### Payload
 
 Both plugins deployed to Cloudflare Workers from the same docs site, on
-`@rspress/core@2.0.18`. Figures are each plugin's own payload — the 196.3 kB
-Rspress baseline is netted out. Live Demo's total runtime cost is about a ninth
-of plugin-playground's.
+`@rspress/core@2.2.1`, with `@rspress/plugin-playground@2.2.1`. Live Demo's total
+runtime cost is about an eighth of plugin-playground's.
 
 **Runtime cost, kB**
 
 |                  | Live Demo | plugin-playground |
 | ---------------- | --------: | ----------------: |
-| editor           |     192.6 |             762.4 |
+| editor           |     199.2 |             762.4 |
 | editor's workers |         — |             909.2 |
-| compiler         |      48.4 |             386.2 |
-| **total**        | **241.0** |        **2057.8** |
+| compiler         |      48.5 |             386.2 |
+| **total**        | **247.6** |        **2057.8** |
 
-On a page with no demo, Live Demo loads nothing. plugin-playground still loads
-681.6 kB: the Monaco editor shell (`editor.main.js` + `loader.js`).
+On a page with no demo, neither plugin loads its editor or compiler. On a page with
+one, plugin-playground also loads the dependencies of every other demo on the site.
 
 Full breakdown:
-[asset-size comparison](https://github.com/ViktorZhurbin/live-demo/blob/main/docs/explorations/asset-size-4-comparison.md).
+[asset-size comparison](https://github.com/ViktorZhurbin/live-demo/blob/main/docs/explorations/asset-size-5-comparison.md).
 
 Method:
 [measuring reader payload](https://github.com/ViktorZhurbin/live-demo/blob/main/docs/measuring-payload.md).

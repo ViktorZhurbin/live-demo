@@ -22,7 +22,7 @@ Maintaining this file:
   that only made an error message or edge case more correct is Fixed.
 -->
 
-## [Unreleased]
+## [3.1.0] - 2026-12-29
 
 ### Added
 
@@ -31,8 +31,9 @@ Maintaining this file:
 
 ### Changed
 
-- The plugin no longer depends on `@tabler/icons-react` and `clsx`, which makes
-  its install about 77 MB smaller.
+- Three fewer dependencies: `@tabler/icons-react`, `clsx` and
+  `rsbuild-plugin-virtual-module`.
+- JSX in a `ts live` block is now a syntax error, as in TypeScript. Use `tsx`.
 
 ### Fixed
 
@@ -66,7 +67,7 @@ Maintaining this file:
 - A demo can import a file with a dot in its name without the extension:
   `./Button.styles` finds `Button.styles.ts`.
 - Angle-bracket type assertions (`<string>value`) now work in `.ts` files and
-  `ts live` blocks. JSX in a `ts live` block is now a syntax error; use `tsx`.
+  `ts live` blocks.
 - A package imported only as `import { type A }` is no longer downloaded with the demo.
 - Type annotations in a `jsx live` or `js live` block, or a comment before an import
   on the same line, no longer cause "Can't resolve" for a package the demo imports.

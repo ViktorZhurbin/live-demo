@@ -7,7 +7,7 @@ numbers already there, since `main` keeps moving and the published comparison
 is the project's one falsifiable claim.
 
 This file persists across runs; write-ups in `explorations/` don't. Last
-exercised 2026-08-06 (`asset-size-4`).
+exercised 2026-12-29 (`asset-size-5`).
 
 Budget: about half a day end to end, most of it in setup, not measurement.
 
@@ -99,6 +99,21 @@ there's nothing to restore afterwards that way.
 Keep the branches on `origin` under their numbered name (`asset-size-N/<leg>`)
 when the run is done — write-ups reference branches by that name, so don't
 rebase one in place on a later run.
+
+### Deploying without pushing
+
+`cf previews deploy` uploads a prebuilt directory as a preview of the `live-demo`
+Worker and leaves production as it is. `cf deploy` would replace production.
+
+```sh
+# From an empty folder outside the repo that holds the built site as dist/ and a
+# package.json with "name": "live-demo". Next to wrangler.jsonc, cf stops or offers to migrate it.
+npx cf@1.4.0 previews deploy ./dist --preview-name payload-N-<leg>
+```
+
+It needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Deploy `main` the same way,
+so that both legs are built and served alike. Remove a preview with
+`cf previews delete <name>`.
 
 ### Rerunning against a newer main
 
