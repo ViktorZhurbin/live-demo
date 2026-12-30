@@ -89,6 +89,17 @@ pnpm verify # verify:fast + site build test + website build + e2e
 
 ### Special notes
 
+**Updating dependencies.**
+
+- `three` is held at 0.187: `postprocessing` 6.39.6 has the peer range
+  `three <0.188.0`.
+- Update `@react-three/fiber` together with React. 9.8.2 allows React `<19.4`.
+- The DOM unit tests (jsdom) need Node 24.15 or later. `.node-version` has the
+  version to use.
+- After a `@playwright/test` update, install its browser with
+  `PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm --filter website exec playwright install --only-shell chromium`.
+  The variable keeps the browser revisions of other projects.
+
 **No MDX comments in `.mdx` files.** `oxfmt` formats them as Markdown and
 rewrites `*` as `_`, so a `{/* … */}` comment becomes `{/_ … _/}` — which then
 fails the docs build with "Could not parse expression with acorn: Unterminated
